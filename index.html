@@ -248,6 +248,7 @@ body.printing #print-area { display: block; }
 .pq-vendor { margin-left: 8.1mm; width: 195.1mm; border-collapse: collapse; font-size: 11pt; line-height: 1.1; }
 .pq-vendor td { border: 1px solid #000; vertical-align: top; height: 26mm; overflow-wrap: anywhere; }
 .pq-vendor-name { width: 135.7mm; padding: 0.3mm 2mm 2mm 12.8mm; }
+.pq-vendor-name .pq-company { font-size: 13pt; }
 .pq-vendor-ids { padding: 2mm; font-weight: 700; }
 .pq-vendor-ids div + div { margin-top: 3mm; }
 
@@ -276,17 +277,14 @@ body.printing #print-area { display: block; }
 .pq-items .pq-left { text-align: left; overflow-wrap: anywhere; }
 .pq-items .pq-detail { text-align: left; font-size: 8pt; line-height: 1.25; color: #333; overflow-wrap: anywhere; }
 .pq-total td { font-weight: 700; }
-
-.pq-sum { margin: 2.5mm 7.7mm 0 auto; min-width: 72mm; border-collapse: collapse; }
-.pq-sum td { border: 1px solid #000; padding: 0.8mm 2mm; }
-.pq-sum td:first-child { font-weight: 700; }
-.pq-sum td:last-child { text-align: right; white-space: nowrap; }
-.pq-sum .pq-grand td { background: #a5d5e2; font-weight: 700; }
+.pq-items .pq-sum td:first-child { text-align: right; font-weight: 700; }
+.pq-items .pq-grand td { font-weight: 700; }
 
 .pq-remarks { margin: 5mm 7.7mm 0 8.5mm; padding: 1.5mm 2.5mm; border: 1px solid #000; overflow-wrap: anywhere; }
 .pq-remarks b { display: block; margin-bottom: 0.5mm; }
 
-.pq-terms { margin: 9mm 0 0 11.7mm; width: 187.6mm; border-collapse: collapse; font-size: 9pt; line-height: 1.2; text-transform: uppercase; }
+/* Follows the items table, at the same width. */
+.pq-terms { margin: 6mm 0 0 8.5mm; width: 193.8mm; border-collapse: collapse; font-size: 9pt; line-height: 1.2; text-transform: uppercase; }
 .pq-terms th { border: 1px solid #000; padding: 0.5mm; font-size: 10pt; font-weight: 700; text-decoration: underline; }
 .pq-terms td { border: 1px solid #000; padding: 0.3mm 1.5mm; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
 /* Headings break only between words; a longer word widens the column. */
@@ -1814,7 +1812,8 @@ window.LOGOS = {
     var v = s.vendor || {}, c = s.customer || {};
     var date = fmtDmy(s.quotDate);
     var vendorBox = '<table class="pq-vendor"><tr>' +
-        '<td class="pq-vendor-name">AUTHORISED RETAIL<br>' + esc(v.companyName) + (v.address ? '<br>' + escLines(v.address) : '') + '</td>' +
+        '<td class="pq-vendor-name"><b>AUTHORISED RETAILER</b><br><b class="pq-company">' + esc(v.companyName) + '</b>' +
+          (v.address ? '<br>' + escLines(v.address) : '') + '</td>' +
         '<td class="pq-vendor-ids">' +
           (v.email ? '<div>Email: ' + esc(v.email) + '</div>' : '') +
           '<div>Date: ' + esc(date) + '</div>' +
@@ -1836,12 +1835,12 @@ window.LOGOS = {
         '</div>' +
       '</div>';
     var terms = termsTable(termRowsOf(s), v);
+    // The terms follow straight on from the items, continuing on the next page if needed.
     return [
-      [vendorBox, info, '<div class="pq-title">QUOTATION FOR TATA PRAVESH STEEL DOORS &amp; WINDOWS</div>']
-        .concat(itemsTables(s), s.remarks ? ['<div class="pq-remarks"><b>REMARKS</b>' + escLines(s.remarks) + '</div>'] : []),
-      terms ? [terms] : [],
+      [vendorBox, info, '<div class="pq-title">QUOTATION FOR TATA PRAVESH STEEL DOORS &amp; WINDOWS</div>', itemsTable(s)]
+        .concat(s.remarks ? ['<div class="pq-remarks"><b>REMARKS</b>' + escLines(s.remarks) + '</div>'] : [], terms ? [terms] : []),
       [legalTerms()],
-    ].filter(function (blocks) { return blocks.length; });
+    ];
   }
 
   function printField(label, html, widthMm) {
@@ -1849,12 +1848,13 @@ window.LOGOS = {
   }
 
   /**
-   * The items table and the totals under it. Each item is its own <tbody>, so the
-   * table can continue on the next page between items. A product item's description
-   * and specification go on a second row under it, merged across PRODUCT to QTY;
-   * the SNO and price cells span both rows.
+   * The items table, ending with the TOTAL row and the totals (Basic Amount, GST,
+   * discount, Grand Total). Each item is its own <tbody>, so the table can continue
+   * on the next page between items. A product item's description and specification
+   * go on a second row under it, merged across PRODUCT to QTY; the SNO and price
+   * cells span both rows.
    */
-  function itemsTables(s) {
+  function itemsTable(s) {
     var items = s.items || [];
     // Quotations saved before prices included GST (no pricesIncludeGst flag) keep their original rate columns.
     var incl = !!s.pricesIncludeGst;
@@ -1884,29 +1884,29 @@ window.LOGOS = {
         (details.length ? '<tr><td colspan="7" class="pq-detail">' + details.join('<br>') + '</td></tr>' : '');
     });
     var totalQty = round2(items.reduce(function (t, it) { return t + Number(it.qty || 0); }, 0));
-    var totalRow = '<tr class="pq-total">' + empty(4) + '<td>TOTAL</td>' + empty(2) + '<td>' + fmtAmount(totalQty) + '</td>' +
-      empty(rateHeads.length) + amount(s.subtotal) + '</tr>';
-    // The total row stays with the last item if the table continues on another page.
-    var groups = rows.map(function (r, i) { return '<tbody>' + r + (i === rows.length - 1 ? totalRow : '') + '</tbody>'; });
-
+    // Under the TOTAL row, each total has one cell merged across SNO to the last rate column, then its amount.
+    function sumRow(label, value, cls) {
+      return '<tr class="pq-sum' + (cls ? ' ' + cls : '') + '"><td colspan="' + (9 + rateHeads.length - 1) + '">' + label + '</td>' +
+        '<td class="pq-num">' + value + '</td></tr>';
+    }
     // Basic Amount + GST of the total before the ₹ discount (from the per-unit basic rates), then the discount.
     var basicTotal = round2(items.reduce(function (t, it) { return t + Number(it.basicRate || 0) * Number(it.qty || 0); }, 0));
-    var sums = incl
-      ? sumRow('BASIC AMOUNT', fmtAmount(basicTotal)) +
-        sumRow('GST @ ' + esc(s.gstRate) + '%', fmtAmount(Number(s.subtotal) - basicTotal)) +
-        (Number(s.overallDiscount) > 0 ? sumRow('LESS: DISCOUNT', '− ' + fmtAmount(s.overallDiscount)) : '')
-      : sumRow('GST @ ' + esc(s.gstRate) + '%', fmtAmount(s.gstAmount));
+    var totals = '<tr class="pq-total">' + empty(4) + '<td>TOTAL</td>' + empty(2) + '<td>' + fmtAmount(totalQty) + '</td>' +
+        empty(rateHeads.length) + amount(s.subtotal) + '</tr>' +
+      (incl
+        ? sumRow('BASIC AMOUNT', fmtAmount(basicTotal)) +
+          sumRow('GST @ ' + esc(s.gstRate) + '%', fmtAmount(Number(s.subtotal) - basicTotal)) +
+          (Number(s.overallDiscount) > 0 ? sumRow('LESS: DISCOUNT', '− ' + fmtAmount(s.overallDiscount)) : '')
+        : sumRow('GST @ ' + esc(s.gstRate) + '%', fmtAmount(s.gstAmount))) +
+      sumRow('GRAND TOTAL', fmtAmount(s.grandTotal), 'pq-grand');
+    // The totals stay with the last item if the table continues on another page.
+    var groups = rows.map(function (r, i) { return '<tbody>' + r + (i === rows.length - 1 ? totals : '') + '</tbody>'; });
 
-    return [
-      '<table class="pq-items" data-split><thead><tr>' +
+    return '<table class="pq-items" data-split><thead><tr>' +
         ['SNO', 'PRODUCT', 'MODEL', 'TYPE', 'FINISH', 'WIDTH', 'HEIGHT', 'QTY'].concat(rateHeads, ['AMOUNT'])
           .map(function (h) { return '<th>' + h + '</th>'; }).join('') +
-        '</tr></thead>' + (groups.join('') || '<tbody>' + totalRow + '</tbody>') + '</table>',
-      '<table class="pq-sum">' + sums + '<tr class="pq-grand"><td>GRAND TOTAL</td><td>' + fmtAmount(s.grandTotal) + '</td></tr></table>',
-    ];
+      '</tr></thead>' + (groups.join('') || '<tbody>' + totals + '</tbody>') + '</table>';
   }
-
-  function sumRow(label, value) { return '<tr><td>' + label + '</td><td>' + value + '</td></tr>'; }
 
   /**
    * Page 2's table: the quotation's terms table (termRowsOf), then the vendor's
