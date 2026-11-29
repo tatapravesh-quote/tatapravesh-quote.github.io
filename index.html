@@ -105,6 +105,23 @@ input.invalid, textarea.invalid, select.invalid { border-color: var(--danger) !i
 .icon-btn:hover { background: var(--danger-light); border-color: var(--danger); }
 .items-empty { padding: 22px; text-align: center; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; background: white; }
 
+/* Terms & conditions table: heading | details | remove, in capitals like the printout */
+.terms-table { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: white; }
+.terms-caption { padding: 8px 12px; background: var(--primary-light); color: var(--primary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; }
+.terms-row { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) 30px; gap: 8px; align-items: start; padding: 8px 10px; border-top: 1px solid var(--border); }
+.terms-row input, .terms-row textarea {
+  width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; background: white;
+  font-family: var(--font); font-size: 13px; color: var(--text); text-transform: uppercase;
+}
+.terms-row input { font-weight: 700; }
+.terms-row textarea { resize: vertical; min-height: 38px; height: 38px; line-height: 1.35; }
+.terms-row input:focus, .terms-row textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,58,92,0.09); }
+.terms-row .del { margin-top: 4px; }
+.terms-bank { grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) auto; background: var(--bg); }
+.terms-bank-label { padding: 0 10px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+.terms-bank-text { font-size: 13px; line-height: 1.5; text-transform: uppercase; overflow-wrap: anywhere; }
+.terms-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+
 .summary-box { background: var(--primary-light); border: 1px solid #b8d0e8; border-radius: 8px; padding: 16px 20px; display: flex; justify-content: flex-end; }
 .summary-items { display: flex; flex-direction: column; gap: 7px; min-width: 260px; }
 .summary-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 13px; color: var(--muted); }
@@ -191,6 +208,12 @@ body.locked .header, body.locked .tabs, body.locked .main { display: none; }
   .form-grid { grid-template-columns: 1fr; }
   .summary-items { min-width: 0; width: 100%; }
   .edit-banner-right { margin-left: 0; text-align: left; }
+  .terms-row { grid-template-columns: minmax(0, 1fr) 30px; }
+  .terms-row input { grid-area: 1 / 1; }
+  .terms-row .del { grid-area: 1 / 2; }
+  .terms-row textarea { grid-area: 2 / 1 / 3 / -1; }
+  .terms-bank { grid-template-columns: minmax(0, 1fr); }
+  .terms-bank-label { padding: 0; }
 }
 
 /* Print: only the generated quotation, and only when the app started the print */
@@ -266,7 +289,8 @@ body.printing #print-area { display: block; }
 .pq-terms { margin: 9mm 0 0 11.7mm; width: 187.6mm; border-collapse: collapse; font-size: 9pt; line-height: 1.2; text-transform: uppercase; }
 .pq-terms th { border: 1px solid #000; padding: 0.5mm; font-size: 10pt; font-weight: 700; text-decoration: underline; }
 .pq-terms td { border: 1px solid #000; padding: 0.3mm 1.5mm; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
-.pq-terms td:first-child { width: 21.8mm; }
+/* Headings break only between words; a longer word widens the column. */
+.pq-terms td:first-child { width: 21.8mm; overflow-wrap: normal; }
 
 .pq-legal {
   margin: 0.5mm 7mm 0; text-align: justify; font-size: 9pt; line-height: 1.12;
@@ -352,8 +376,7 @@ body.printing #print-area { display: block; }
       <div class="form-grid">
         <div class="form-group"><label for="cust-name">Customer Name *</label><input type="text" id="cust-name" maxlength="120" placeholder="e.g. Rajesh Kumar"></div>
         <div class="form-group"><label for="cust-mobile">Customer Mobile *</label><input type="tel" id="cust-mobile" maxlength="10" inputmode="numeric" placeholder="10-digit number"></div>
-        <div class="form-group full"><label for="cust-project">Site / Project Name</label><input type="text" id="cust-project" maxlength="120" placeholder="e.g. Green Villa Phase 2"></div>
-        <div class="form-group full"><label for="cust-address">Site Address</label><textarea id="cust-address" maxlength="500" placeholder="Full delivery / site address"></textarea></div>
+        <div class="form-group full"><label for="cust-project">Project Address</label><textarea id="cust-project" maxlength="500" placeholder="e.g. Green Villa Phase 2, Kakkanad, Kochi"></textarea></div>
       </div>
     </div>
 
@@ -391,16 +414,21 @@ body.printing #print-area { display: block; }
         </div>
       </div>
 
-      <div class="form-grid" style="margin-top:14px;">
-        <div class="form-group">
-          <label for="quot-terms">Terms &amp; Conditions</label>
-          <textarea id="quot-terms" rows="5" maxlength="3000" placeholder="e.g. PAYMENT: 50% ADVANCE ALONG WITH P.O&#10;BALANCE 50% BEFORE DELIVERY"></textarea>
-          <span class="field-hint">A line starting with a heading and a colon (e.g. <strong>PAYMENT:</strong>) starts a new row in the printed terms table.</span>
+      <!-- TERMS & CONDITIONS: starts as TATA Pravesh's standard terms (Settings tab); edits apply to this quotation only -->
+      <div class="subhead">Terms &amp; Conditions</div>
+      <p class="field-hint" style="margin-bottom:10px;">TATA Pravesh’s standard terms, printed on the quotation. Changes here apply to this quotation only.</p>
+      <div class="terms-table">
+        <div class="terms-caption">The offer is subjected to the following terms and conditions</div>
+        <div id="terms"></div>
+        <div class="terms-row terms-bank">
+          <div class="terms-bank-label">Bank details</div>
+          <div class="terms-bank-text" id="terms-bank-text"></div>
+          <button class="link-btn" type="button" id="terms-bank-edit">Edit in Vendor details</button>
         </div>
-        <div class="form-group">
-          <label for="quot-remarks">Additional Remarks</label>
-          <textarea id="quot-remarks" rows="5" maxlength="1000" placeholder="e.g. Installation included. Colour: walnut. Site visit on 28 Oct."></textarea>
-        </div>
+      </div>
+      <div class="terms-actions">
+        <button class="btn btn-accent btn-sm" id="btn-add-term" type="button">➕ Add row</button>
+        <button class="link-btn" id="btn-standard-terms" type="button">Use standard terms</button>
       </div>
     </div>
   </div>
@@ -413,7 +441,7 @@ body.printing #print-area { display: block; }
     </div>
     <div class="card">
       <div class="form-group">
-        <label for="search">Search by customer, mobile, project or quotation ID</label>
+        <label for="search">Search by customer, mobile, project address or quotation ID</label>
         <input type="text" id="search" placeholder="Type to filter…">
       </div>
     </div>
@@ -457,15 +485,11 @@ body.printing #print-area { display: block; }
         <div class="form-group"><label for="v-upi">UPI ID</label><input type="text" id="v-upi" maxlength="80"></div>
       </div>
       <div class="subhead">Quotation defaults</div>
-      <p class="field-hint" style="margin-bottom:10px;">Filled in with TATA Pravesh’s standard text. Change them if you need to.</p>
+      <p class="field-hint" style="margin-bottom:10px;">Filled in with TATA Pravesh’s standard text. Change it if you need to.</p>
       <div class="form-grid">
         <div class="form-group full">
           <div class="label-row"><label for="v-validity">Validity</label><button class="link-btn" type="button" data-reset="validity">Use standard</button></div>
           <input type="text" id="v-validity" maxlength="120">
-        </div>
-        <div class="form-group full">
-          <div class="label-row"><label for="v-defaultTerms">Default Terms &amp; Conditions</label><button class="link-btn" type="button" data-reset="defaultTerms">Use standard</button></div>
-          <textarea id="v-defaultTerms" rows="5" maxlength="3000"></textarea>
         </div>
       </div>
       <div class="modal-foot">
@@ -520,10 +544,13 @@ window.LOGOS = {
   var DEFAULT_VALIDITY = '07 DAYS / END OF THE MONTH WHICHEVER IS EARLIER';
   // Eugene's defaults from the Settings tab of his Sheet. The server sends
   // them when the password is accepted (applyDefaults); until then, these.
-  var DEFAULTS = { defaultTerms: '', defaultValidity: DEFAULT_VALIDITY, gstRate: 18 };
+  var DEFAULTS = { terms: [], defaultValidity: DEFAULT_VALIDITY, gstRate: 18 };
 
   function applyDefaults(d) {
-    DEFAULTS.defaultTerms = (d && d.defaultTerms) || '';
+    // The standard terms table: [{heading, text}] from the "Terms:" rows of the Settings tab.
+    DEFAULTS.terms = (d && Array.isArray(d.terms) ? d.terms : []).map(function (t) {
+      return { heading: String(t.heading || ''), text: String(t.text || '') };
+    });
     DEFAULTS.defaultValidity = String((d && d.defaultValidity) || DEFAULT_VALIDITY).replace(/\s*[\r\n]+\s*/g, ' ');
     // Vendor prices include GST at this rate (the server applies the same rate).
     DEFAULTS.gstRate = d && d.gstRate !== '' && isFinite(Number(d.gstRate)) ? Number(d.gstRate) : 18;
@@ -537,7 +564,7 @@ window.LOGOS = {
   var VendorStore = (function () {
     var KEY = 'tataQuote.vendor';
     var FIELDS = ['companyName', 'contactPerson', 'mobile', 'passkey', 'email', 'address', 'gstin', 'pan',
-      'bankName', 'accHolder', 'accNo', 'ifsc', 'branch', 'upi', 'validity', 'defaultTerms'];
+      'bankName', 'accHolder', 'accNo', 'ifsc', 'branch', 'upi', 'validity'];
     var memory = null; // fallback when the browser blocks storage
 
     function storageWorks() {
@@ -743,6 +770,8 @@ window.LOGOS = {
       $('gate-alert').innerHTML = '';
       $('gate-password').value = '';
       document.body.classList.remove('locked');
+      // A new form gets his latest terms (once visible, so the text boxes can size to their text).
+      if (!editing && !termsEdited) setTerms(standardTerms(), false);
       if (!started) { started = true; start(); }
     }).catch(function (err) {
       $('gate-password').classList.add('invalid');
@@ -759,6 +788,8 @@ window.LOGOS = {
   // State
   // ============================================================
   var items = [];          // [{category, model, variant, finish, description, width, height, qty, rate, discount}] as typed (strings)
+  var terms = [];          // [{heading, text}] — the terms table of this quotation, as typed
+  var termsEdited = false; // the vendor changed the terms table (otherwise it follows Eugene's standard terms)
   var editing = null;      // {qid, version} once submitted or loaded
   var lastSaved = null;    // snapshot that matches `editing`; used for printing
   var dirty = false;       // form changed since the last submit / load
@@ -800,10 +831,7 @@ window.LOGOS = {
     });
     $('btn-edit-vendor').addEventListener('click', function () { openVendorModal(false); });
     document.querySelectorAll('[data-reset]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var f = b.dataset.reset;
-        $('v-' + f).value = f === 'validity' ? DEFAULTS.defaultValidity : DEFAULTS.defaultTerms;
-      });
+      b.addEventListener('click', function () { $('v-' + b.dataset.reset).value = DEFAULTS.defaultValidity; });
     });
     $('vendor-close').addEventListener('click', closeVendorModal);
     $('vendor-form').addEventListener('submit', function (e) { e.preventDefault(); saveVendor(); });
@@ -845,11 +873,43 @@ window.LOGOS = {
       renderItems();
     });
 
-    ['cust-name', 'cust-mobile', 'cust-project', 'quot-date', 'cust-address',
-      'sales-name', 'sales-mobile', 'quot-validity', 'quot-terms', 'quot-remarks', 'overall-discount'].forEach(function (id) {
+    ['cust-name', 'cust-mobile', 'cust-project', 'quot-date',
+      'sales-name', 'sales-mobile', 'quot-validity', 'overall-discount'].forEach(function (id) {
       $(id).addEventListener('input', function () { $(id).classList.remove('invalid'); touch(); });
     });
     $('overall-discount').addEventListener('input', updateTotals);
+
+    // Terms table: changes apply to this quotation only.
+    $('terms').addEventListener('input', function (e) {
+      var row = e.target.closest('.terms-row');
+      if (!row || !e.target.dataset.k) return;
+      terms[Number(row.dataset.i)][e.target.dataset.k] = e.target.value;
+      e.target.classList.remove('invalid');
+      if (e.target.tagName === 'TEXTAREA') fitHeight(e.target);
+      termsEdited = true;
+      touch();
+    });
+    $('terms').addEventListener('click', function (e) {
+      var del = e.target.closest('[data-del-term]');
+      if (!del) return;
+      terms.splice(Number(del.closest('.terms-row').dataset.i), 1);
+      termsEdited = true;
+      touch();
+      renderTerms();
+    });
+    $('btn-add-term').addEventListener('click', function () {
+      terms.push({ heading: '', text: '' });
+      termsEdited = true;
+      touch();
+      renderTerms();
+      var rows = document.querySelectorAll('#terms .terms-row');
+      rows[rows.length - 1].querySelector('input').focus();
+    });
+    $('btn-standard-terms').addEventListener('click', function () {
+      setTerms(standardTerms(), false);
+      touch();
+    });
+    $('terms-bank-edit').addEventListener('click', function () { openVendorModal(false); });
 
     $('btn-clear').addEventListener('click', function () {
       if (!dirty && !editing) { resetForm(); return; }
@@ -873,6 +933,10 @@ window.LOGOS = {
     window.addEventListener('beforeunload', function (e) {
       if (dirty) { e.preventDefault(); e.returnValue = ''; }
     });
+    // A narrower or wider screen (e.g. a rotated phone) rewraps the text: resize the text boxes to it.
+    window.addEventListener('resize', function () {
+      document.querySelectorAll('#items textarea, #terms textarea').forEach(fitHeight);
+    });
     // Our quotation printout only applies to our own print(); browser
     // Ctrl+P / menu Print prints the screen as usual.
     window.addEventListener('afterprint', function () {
@@ -893,17 +957,16 @@ window.LOGOS = {
   // ============================================================
   // Vendor details
   // ============================================================
-  // A vendor's own validity / T&C, or Eugene's standard text when they haven't set their own.
+  // A vendor's own validity, or Eugene's standard text when they haven't set their own.
   function validityOf(v) { return (v && v.validity) || DEFAULTS.defaultValidity; }
-  function termsOf(v) { return (v && v.defaultTerms) || DEFAULTS.defaultTerms; }
 
   function applyVendor(v) {
     $('header-vendor').textContent = v.companyName + ' · ' + v.contactPerson + ' · ' + v.mobile;
+    renderTermsBank(v); // every submission carries the vendor's current bank details
     if (editing) return; // an open quotation keeps exactly what was saved
     seed('sales-name', v.contactPerson);
     seed('sales-mobile', v.mobile);
     seed('quot-validity', validityOf(v));
-    seed('quot-terms', termsOf(v));
   }
 
   // The value this form last filled into each defaulted field, so a later
@@ -934,7 +997,6 @@ window.LOGOS = {
       el.classList.remove('invalid');
     });
     $('v-validity').value = validityOf(v);
-    $('v-defaultTerms').value = termsOf(v);
     $('vendor-alert').innerHTML = '';
     $('vendor-close').hidden = firstRun;
     $('vendor-intro').textContent = firstRun
@@ -966,10 +1028,9 @@ window.LOGOS = {
       $('v-' + keys[0]).focus();
       return;
     }
-    // Text left as Eugene's standard is stored as "use the standard", so the
+    // Validity left as Eugene's standard is stored as "use the standard", so the
     // vendor keeps following it if Eugene later updates it in his Sheet.
     if (v.validity.trim() === DEFAULTS.defaultValidity.trim()) v.validity = '';
-    if (v.defaultTerms.trim() === DEFAULTS.defaultTerms.trim()) v.defaultTerms = '';
     var before = VendorStore.get();
     var stored = VendorStore.raw();
     var mobile = v.mobile.trim();
@@ -1077,11 +1138,10 @@ window.LOGOS = {
     return c;
   }
 
-  /** Vendor details as they appear on a quotation (default validity and T&C only seed new forms). */
+  /** Vendor details as they appear on a quotation (the default validity only seeds new forms). */
   function quoteFields(v) {
     var c = Object.assign({}, v);
     delete c.validity;
-    delete c.defaultTerms;
     delete c.passkey;
     delete c.deviceKey;
     return JSON.stringify(c);
@@ -1145,13 +1205,14 @@ window.LOGOS = {
     submissionId = null;
     pendingIds = [];
     seeded = {};
-    ['cust-name', 'cust-mobile', 'cust-project', 'cust-address', 'sales-name', 'sales-mobile', 'quot-validity', 'quot-terms',
-      'quot-remarks', 'overall-discount']
+    ['cust-name', 'cust-mobile', 'cust-project', 'sales-name', 'sales-mobile', 'quot-validity', 'overall-discount']
       .forEach(function (id) { $(id).value = ''; $(id).classList.remove('invalid'); });
     $('quot-date').value = todayStr();
     $('form-alert').innerHTML = '';
     var v = VendorStore.get();
     if (v) applyVendor(v);
+    else renderTermsBank(null);
+    setTerms(standardTerms(), false);
     renderItems();
     dirty = false;
     renderEditState();
@@ -1161,14 +1222,13 @@ window.LOGOS = {
     seeded = {}; // everything shown now comes from the saved quotation
     $('cust-name').value = s.customer.name || '';
     $('cust-mobile').value = s.customer.mobile || '';
-    $('cust-project').value = s.customer.project || '';
-    $('cust-address').value = s.customer.address || '';
+    $('cust-project').value = projectAddressOf(s.customer);
     $('quot-date').value = s.quotDate || todayStr();
     $('quot-validity').value = s.validity || '';
     $('sales-name').value = s.salesperson || '';
     $('sales-mobile').value = s.salespersonMobile || '';
-    $('quot-terms').value = s.terms || '';
-    $('quot-remarks').value = s.remarks || '';
+    // Remarks from before the form dropped them become a row of the terms table, so a revision keeps them.
+    setTerms(termRowsOf(s).concat(s.remarks ? [{ heading: 'REMARKS', text: s.remarks }] : []), true);
     $('overall-discount').value = s.overallDiscount ? str(s.overallDiscount) : '';
     items = (s.items || []).map(function (it) {
       return {
@@ -1289,6 +1349,80 @@ window.LOGOS = {
     return String(spec || '').split('|')
       .map(function (s) { return s.replace(/\s+/g, ' ').trim(); })
       .filter(Boolean).join(' | ');
+  }
+
+  // ============================================================
+  // Terms & conditions table
+  // ============================================================
+  // A new quotation starts with Eugene's standard terms (the "Terms:" rows of
+  // his Settings tab) and follows them until the vendor edits the table. Edits
+  // are saved with this quotation only. The bank details row shows the vendor's
+  // own details; they are edited in Vendor details.
+
+  function standardTerms() {
+    return DEFAULTS.terms.map(function (t) { return { heading: t.heading, text: t.text }; });
+  }
+
+  /** Shows `rows` in the terms table; `edited` = they are the vendor's own, not the standard terms. */
+  function setTerms(rows, edited) {
+    terms = rows;
+    termsEdited = edited;
+    renderTerms();
+  }
+
+  function renderTerms() {
+    $('terms').innerHTML = terms.map(function (t, i) {
+      return '<div class="terms-row" data-i="' + i + '">' +
+        '<input type="text" data-k="heading" maxlength="60" placeholder="Heading" value="' + esc(t.heading) + '"' +
+          ' aria-label="Terms row ' + (i + 1) + ' heading">' +
+        '<textarea data-k="text" rows="1" maxlength="1500" placeholder="Details" aria-label="Terms row ' + (i + 1) + ' details">' +
+          esc(t.text) + '</textarea>' +
+        '<button class="icon-btn del" data-del-term type="button" title="Remove row" aria-label="Remove terms row ' + (i + 1) + '">✕</button>' +
+        '</div>';
+    }).join('');
+    $('terms').querySelectorAll('textarea').forEach(fitHeight);
+  }
+
+  function renderTermsBank(v) {
+    var lines = bankLines(v || {});
+    $('terms-bank-text').innerHTML = lines.length
+      ? lines.map(function (l) { return esc(l); }).join('<br>')
+      : '<span class="muted-note">No bank details yet.</span>';
+  }
+
+  /** The vendor's bank details, one "LABEL: value" line each, as printed. */
+  function bankLines(v) {
+    return [['NAME', v.accHolder], ['BANK', v.bankName], ['BRANCH', v.branch], ['A/C NO', v.accNo], ['IFSC', v.ifsc], ['UPI', v.upi]]
+      .filter(function (f) { return f[1]; })
+      .map(function (f) { return f[0] + ': ' + f[1]; });
+  }
+
+  /**
+   * A saved quotation's terms table: [{heading, text}]. Quotations saved before
+   * the table existed have their terms as text, where a line "HEADING: …" starts
+   * a row and the lines after it belong to it; lines before the first heading
+   * go under GENERAL.
+   */
+  function termRowsOf(s) {
+    if (Array.isArray(s.terms)) {
+      return s.terms.map(function (t) { return { heading: String(t.heading || ''), text: String(t.text || '') }; });
+    }
+    var rows = [];
+    String(s.terms || '').split('\n').forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var m = /^([A-Za-z][A-Za-z &\/().-]{1,29}):(?!\/)\s*(.*)$/.exec(line);
+      var last = rows[rows.length - 1];
+      if (m) rows.push({ heading: m[1].trim(), text: m[2] });
+      else if (last) last.text += (last.text ? '\n' : '') + line;
+      else rows.push({ heading: 'GENERAL', text: line });
+    });
+    return rows;
+  }
+
+  /** The project address; quotations from before it replaced Project + Site Address had both. */
+  function projectAddressOf(c) {
+    return [c.project, c.address].filter(Boolean).join('\n');
   }
 
   /** Grows an item description box to fit its text. */
@@ -1420,6 +1554,15 @@ window.LOGOS = {
       else if (disc > rate) bad('discount', 'discount cannot be more than the rate.');
     });
 
+    // Every terms row with details needs a heading for the printed table.
+    var termRows = document.querySelectorAll('#terms .terms-row');
+    terms.forEach(function (t, i) {
+      if (!t.text.trim() || t.heading.trim()) return;
+      var el = termRows[i].querySelector('[data-k="heading"]');
+      el.classList.add('invalid');
+      errors.push({ el: el, msg: 'Terms & Conditions row ' + (i + 1) + ': enter a heading.' });
+    });
+
     // Validated after the items so the subtotal it is checked against is final.
     var t = totals();
     need('overall-discount', 'Discount must be an amount in ₹ (e.g. 1000) and not more than the subtotal.', function (s) {
@@ -1436,14 +1579,13 @@ window.LOGOS = {
         name: $('cust-name').value.trim(),
         mobile: $('cust-mobile').value.trim(),
         project: $('cust-project').value.trim(),
-        address: $('cust-address').value.trim(),
       },
       quotDate: $('quot-date').value,
       validity: $('quot-validity').value.trim(),
       salesperson: $('sales-name').value.trim(),
       salespersonMobile: $('sales-mobile').value.trim(),
-      terms: $('quot-terms').value.trim(),
-      remarks: $('quot-remarks').value.trim(),
+      terms: terms.map(function (t) { return { heading: t.heading.trim(), text: t.text.trim() }; })
+        .filter(function (t) { return t.heading || t.text; }),
       overallDiscount: cleanNum($('overall-discount').value),
       items: items.map(function (it) {
         return {
@@ -1497,6 +1639,8 @@ window.LOGOS = {
     document.querySelectorAll('.section').forEach(function (s) { s.classList.toggle('active', s.id === id); });
     document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === id); });
     if (id === 'my-quotes') loadMyQuotes(false);
+    // Text boxes filled while the form was hidden couldn't measure their text: size them now.
+    if (id === 'new-quote') document.querySelectorAll('#items textarea, #terms textarea').forEach(fitHeight);
   }
 
   function loadMyQuotes(force) {
@@ -1686,13 +1830,12 @@ window.LOGOS = {
           printField('CONTACT:', esc(s.salespersonMobile)) +
         '</div>' +
         '<div class="pq-info-row">' +
-          printField('PROJECT:', esc(c.project), 61.5) +
+          printField('PROJECT ADDRESS:', escLines(projectAddressOf(c)), 61.5) +
           printField('CLIENT:', '<b>' + esc(c.name) + '</b>', 61.5) +
           printField('CONTACT:', '••••••' + esc(String(c.mobile || '').slice(-4))) +
         '</div>' +
-        (c.address ? '<div class="pq-info-row">' + printField('SITE ADDRESS:', escLines(c.address)) + '</div>' : '') +
       '</div>';
-    var terms = termsTable(s.terms, v);
+    var terms = termsTable(termRowsOf(s), v);
     return [
       [vendorBox, info, '<div class="pq-title">QUOTATION FOR TATA PRAVESH STEEL DOORS &amp; WINDOWS</div>']
         .concat(itemsTables(s), s.remarks ? ['<div class="pq-remarks"><b>REMARKS</b>' + escLines(s.remarks) + '</div>'] : []),
@@ -1708,7 +1851,8 @@ window.LOGOS = {
   /**
    * The items table and the totals under it. Each item is its own <tbody>, so the
    * table can continue on the next page between items. A product item's description
-   * and specification go on a second row under it.
+   * and specification go on a second row under it, merged across PRODUCT to QTY;
+   * the SNO and price cells span both rows.
    */
   function itemsTables(s) {
     var items = s.items || [];
@@ -1716,10 +1860,9 @@ window.LOGOS = {
     var incl = !!s.pricesIncludeGst;
     var hasDiscount = !incl && items.some(function (it) { return Number(it.discount) > 0; });
     var rateHeads = incl ? ['BASIC<br>RATE', 'TAX', 'RATE<br>incl GST'] : ['RATE'].concat(hasDiscount ? ['DISCOUNT'] : []);
-    var cols = 9 + rateHeads.length;
     function cell(v) { return '<td>' + esc(v) + '</td>'; }
-    function amount(n) { return '<td class="pq-num">' + fmtAmount(n) + '</td>'; }
-    function empty(n) { return new Array(n + 1).join('<td></td>'); }
+    function amount(n, attrs) { return '<td class="pq-num"' + (attrs || '') + '>' + fmtAmount(n) + '</td>'; }
+    function empty(n, attrs) { return new Array(n + 1).join('<td' + (attrs || '') + '></td>'); }
 
     var rows = items.map(function (it, i) {
       var product = it.category || it.model || it.variant;
@@ -1727,16 +1870,18 @@ window.LOGOS = {
       var details = [];
       if (product && it.description) details.push(escLines(it.description));
       if (spec) details.push('<b>Specification:</b> ' + esc(spec));
+      var span = details.length ? ' rowspan="2"' : '';
       return '<tr>' +
-          '<td' + (details.length ? ' rowspan="2"' : '') + '>' + (i + 1) + '</td>' +
+          '<td' + span + '>' + (i + 1) + '</td>' +
           (product ? cell(it.category) + cell(it.model) + cell(it.variant) : '<td colspan="3" class="pq-left">' + escLines(it.description) + '</td>') +
           cell(it.finish) + cell(it.width) + cell(it.height) + cell(it.qty) +
           (incl
-            ? amount(it.basicRate) + amount(it.taxPerUnit) + amount(Number(it.rate) - Number(it.discount || 0))
-            : amount(it.rate) + (hasDiscount ? (Number(it.discount) > 0 ? amount(it.discount) : empty(1)) : '')) +
-          amount(it.lineTotal) +
+            ? amount(it.basicRate, span) + amount(it.taxPerUnit, span) + amount(Number(it.rate) - Number(it.discount || 0), span)
+            : amount(it.rate, span) + (hasDiscount ? (Number(it.discount) > 0 ? amount(it.discount, span) : empty(1, span)) : '')) +
+          amount(it.lineTotal, span) +
         '</tr>' +
-        (details.length ? '<tr><td colspan="' + (cols - 1) + '" class="pq-detail">' + details.join('<br>') + '</td></tr>' : '');
+        // PRODUCT, MODEL, TYPE, FINISH, WIDTH, HEIGHT and QTY: 7 columns.
+        (details.length ? '<tr><td colspan="7" class="pq-detail">' + details.join('<br>') + '</td></tr>' : '');
     });
     var totalQty = round2(items.reduce(function (t, it) { return t + Number(it.qty || 0); }, 0));
     var totalRow = '<tr class="pq-total">' + empty(4) + '<td>TOTAL</td>' + empty(2) + '<td>' + fmtAmount(totalQty) + '</td>' +
@@ -1764,25 +1909,14 @@ window.LOGOS = {
   function sumRow(label, value) { return '<tr><td>' + label + '</td><td>' + value + '</td></tr>'; }
 
   /**
-   * Page 2's table: the quotation's terms, then the vendor's bank details. A terms line
-   * that starts with a heading and a colon ("PAYMENT: 50% advance…") starts a new row
-   * under that heading, and the lines after it go in the same row. Lines before the
-   * first heading go under GENERAL. Each row is its own <tbody>, so the table can
-   * continue on the next page.
+   * Page 2's table: the quotation's terms table (termRowsOf), then the vendor's
+   * bank details. Each row is its own <tbody>, so the table can continue on the
+   * next page.
    */
-  function termsTable(text, v) {
-    var rows = [];
-    String(text || '').split('\n').forEach(function (line) {
-      line = line.trim();
-      if (!line) return;
-      var m = /^([A-Za-z][A-Za-z &\/().-]{1,29}):(?!\/)\s*(.*)$/.exec(line);
-      if (m) rows.push({ label: m[1].trim(), lines: m[2] ? [m[2]] : [] });
-      else if (rows.length) rows[rows.length - 1].lines.push(line);
-      else rows.push({ label: 'GENERAL', lines: [line] });
-    });
-    var bank = [['NAME', v.accHolder], ['BANK', v.bankName], ['BRANCH', v.branch], ['A/C NO', v.accNo], ['IFSC', v.ifsc], ['UPI', v.upi]]
-      .filter(function (f) { return f[1]; })
-      .map(function (f) { return f[0] + ': ' + f[1]; });
+  function termsTable(tableRows, v) {
+    var rows = tableRows.filter(function (t) { return t.heading || t.text; })
+      .map(function (t) { return { label: t.heading, lines: String(t.text).split('\n') }; });
+    var bank = bankLines(v);
     if (bank.length) rows.push({ label: 'BANK DETAILS', lines: bank });
     if (!rows.length) return '';
     return '<table class="pq-terms" data-split>' +
