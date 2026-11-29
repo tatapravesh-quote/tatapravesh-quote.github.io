@@ -1886,7 +1886,7 @@ window.LOGOS = {
     var hasDiscount = !incl && items.some(function (it) { return Number(it.discount) > 0; });
     var rateHeads = incl ? ['BASIC<br>RATE', 'TAX', 'RATE<br>incl GST'] : ['RATE'].concat(hasDiscount ? ['DISCOUNT'] : []);
     function cell(v) { return '<td>' + esc(v) + '</td>'; }
-    function amount(n, attrs) { return '<td class="pq-num"' + (attrs || '') + '>' + fmtAmount(n) + '</td>'; }
+    function amount(n, attrs) { return '<td class="pq-num"' + (attrs || '') + '>' + fmtINR(n) + '</td>'; }
     function empty(n, attrs) { return new Array(n + 1).join('<td' + (attrs || '') + '></td>'); }
 
     var rows = items.map(function (it, i) {
@@ -1916,14 +1916,14 @@ window.LOGOS = {
     }
     // Basic Amount + GST of the total before the ₹ discount (from the per-unit basic rates), then the discount.
     var basicTotal = round2(items.reduce(function (t, it) { return t + Number(it.basicRate || 0) * Number(it.qty || 0); }, 0));
-    var totals = '<tr class="pq-total">' + empty(4) + '<td>TOTAL</td>' + empty(2) + '<td>' + fmtAmount(totalQty) + '</td>' +
+    var totals = '<tr class="pq-total">' + empty(4) + '<td>TOTAL</td>' + empty(2) + '<td>' + esc(totalQty) + '</td>' +
         empty(rateHeads.length) + amount(s.subtotal) + '</tr>' +
       (incl
-        ? sumRow('BASIC AMOUNT', fmtAmount(basicTotal)) +
-          sumRow('GST @ ' + esc(s.gstRate) + '%', fmtAmount(Number(s.subtotal) - basicTotal)) +
-          (Number(s.overallDiscount) > 0 ? sumRow('LESS: DISCOUNT', '− ' + fmtAmount(s.overallDiscount)) : '')
-        : sumRow('GST @ ' + esc(s.gstRate) + '%', fmtAmount(s.gstAmount))) +
-      sumRow('GRAND TOTAL', fmtAmount(s.grandTotal), 'pq-grand');
+        ? sumRow('BASIC AMOUNT', fmtINR(basicTotal)) +
+          sumRow('GST @ ' + esc(s.gstRate) + '%', fmtINR(Number(s.subtotal) - basicTotal)) +
+          (Number(s.overallDiscount) > 0 ? sumRow('LESS: DISCOUNT', '− ' + fmtINR(s.overallDiscount)) : '')
+        : sumRow('GST @ ' + esc(s.gstRate) + '%', fmtINR(s.gstAmount))) +
+      sumRow('GRAND TOTAL', fmtINR(s.grandTotal), 'pq-grand');
     // The totals stay with the last item if the table continues on another page.
     var groups = rows.map(function (r, i) { return '<tbody>' + r + (i === rows.length - 1 ? totals : '') + '</tbody>'; });
 
@@ -2098,11 +2098,6 @@ window.LOGOS = {
   function round2(n) { return Math.round(n * 100) / 100; }
   function str(v) { return v === '' || v == null ? '' : String(v); }
   function fmtINR(n) { return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  /** Indian digit grouping with paise only when there are any, as on the printed format ("8,85,600"). */
-  function fmtAmount(n) {
-    n = round2(Number(n || 0));
-    return n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
-  }
   /** "2025-07-31" → "31-07-2025" */
   function fmtDmy(ymd) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
