@@ -1,34 +1,1792 @@
 <!DOCTYPE html>
-<!-- Served by GitHub Pages at https://tatapravesh-quote.github.io/ (repo
-     tatapravesh-quote/tatapravesh-quote.github.io). Shows the Apps Script
-     web app in a full-page frame so the address bar keeps this address.
-     The web app allows framing in doGet (setXFrameOptionsMode). -->
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TATA Pravesh Quotation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Built by apps-script/scripts/site.mjs from apps-script/src. Edit those files, not this one. -->
 <meta name="description" content="Quotation form for TATA Pravesh authorised retailers.">
 <meta name="theme-color" content="#1a3a5c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%AA%3C/text%3E%3C/svg%3E">
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbzPd96Lv2XEbFTjV8kQiADr3rLeCoYcuvI4oNRQ8ejaEIkZhMG_HT2p1FH1rEnxElq4Ww/exec";</script>
+<meta charset="utf-8">
 <style>
-  html, body { margin: 0; height: 100%; background: #f4f6fa; color: #6b7a90;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  /* Shown until the form paints over it (and stays reachable if it never does) */
-  .loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 10px; padding: 16px; text-align: center; font-size: 14px; }
-  .loading strong { color: #1a3a5c; font-size: 16px; }
-  .loading a { color: #1a3a5c; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+:root {
+  --primary: #1a3a5c; --primary-light: #e8f0f8; --accent: #c8860a;
+  --accent-light: #fdf3e3; --success: #1a7a4a; --success-light: #e6f5ee;
+  --danger: #b03030; --danger-light: #fdeaea; --border: #d0d8e4;
+  --bg: #f4f6fa; --card: #ffffff; --text: #1a2535; --muted: #6b7a90;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; }
+[hidden] { display: none !important; }
+
+.header { background: var(--primary); color: white; padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.header-logo { width: 38px; height: 38px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.header-text { min-width: 0; }
+.header h1 { font-size: 18px; font-weight: 600; }
+.header p { font-size: 12px; opacity: 0.8; margin-top: 2px; overflow-wrap: anywhere; }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.tabs { display: flex; background: white; border-bottom: 1px solid var(--border); padding: 0 24px; gap: 4px; overflow-x: auto; }
+.tab { padding: 11px 18px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; font-family: var(--font); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab:hover:not(.active) { color: var(--text); background: var(--bg); }
+
+.main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+.section { display: none; } .section.active { display: block; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+.card-title { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.form-group label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group input, .form-group textarea, .item-row input, .item-row textarea, .item-row select {
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; width: 100%;
+  font-family: var(--font); font-size: 13px; color: var(--text); background: white;
+}
+.form-group input:focus, .form-group textarea:focus, .item-row input:focus, .item-row textarea:focus, .item-row select:focus {
+  outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,58,92,0.09);
+}
+.form-group textarea { resize: vertical; min-height: 70px; }
+.form-group.full { grid-column: 1 / -1; }
+input.invalid, textarea.invalid, select.invalid { border-color: var(--danger) !important; background-color: var(--danger-light) !important; }
+
+.btn { padding: 9px 18px; border-radius: 7px; border: none; cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: white; } .btn-primary:hover { background: #0f2840; }
+.btn-accent  { background: var(--accent);  color: white; } .btn-accent:hover  { background: #a06d08; }
+.btn-success { background: var(--success); color: white; } .btn-success:hover { background: #155f39; }
+.btn-danger  { background: var(--danger);  color: white; }
+.btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary); } .btn-outline:hover { background: var(--primary-light); }
+.btn-ghost { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
+.btn-ghost:hover { background: rgba(255,255,255,0.25); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+.section-header h2 { font-size: 18px; font-weight: 700; color: var(--primary); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Line items: one labelled card per item. Product dropdowns, then the
+   product's specification, then the description and prices. */
+.item-row {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) 32px; grid-template-areas: "num body del";
+  gap: 8px 10px; align-items: start;
+  padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: white; margin-bottom: 10px;
+}
+.item-row .num { grid-area: num; padding-top: 25px; font-weight: 700; color: var(--muted); text-align: center; }
+.item-body { grid-area: body; min-width: 0; }
+.item-row .del { grid-area: del; margin-top: 18px; }
+/* Every field spans two rows of its grid (label, then control), so a label
+   that wraps onto two lines never pushes its control out of line. */
+.item-product, .item-details { display: grid; gap: 4px 8px; }
+.item-product { grid-template-columns: 1fr 1.25fr 1.5fr 0.8fr; }
+.item-details { grid-template-columns: minmax(160px, 2.6fr) 0.9fr 0.9fr 0.7fr 1.1fr 1.1fr 1fr 0.9fr 1.1fr; margin-top: 10px; }
+.item-row .f { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; }
+.item-row .f > input, .item-row .f > select, .item-row .f > textarea { align-self: start; }
+.item-row .lbl { align-self: end; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.item-row .f-calc .lbl { text-align: right; }
+.item-spec { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+.item-spec:empty { display: none; }
+.item-spec::before { content: 'Specification: '; font-weight: 700; color: var(--primary); }
+.item-row textarea { resize: vertical; min-height: 38px; height: 38px; line-height: 1.35; }
+.item-row input, .item-row textarea, .item-row select { padding: 7px 9px; font-size: 13px; }
+/* Own arrow, so dropdowns match the inputs in every browser (Safari ignores padding on native selects) */
+.item-row select {
+  -webkit-appearance: none; appearance: none; padding-right: 26px; text-overflow: ellipsis; cursor: pointer;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7a90' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+.item-row select:disabled { background-color: var(--bg); color: var(--muted); cursor: not-allowed; }
+.item-row .amount { font-weight: 700; color: var(--success); text-align: right; white-space: nowrap; padding: 8px 0; }
+.item-row .calc { color: var(--muted); text-align: right; white-space: nowrap; font-size: 12px; padding: 8px 0; }
+.icon-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: white; color: var(--danger); cursor: pointer; font-size: 14px; }
+.icon-btn:hover { background: var(--danger-light); border-color: var(--danger); }
+.items-empty { padding: 22px; text-align: center; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; background: white; }
+
+.summary-box { background: var(--primary-light); border: 1px solid #b8d0e8; border-radius: 8px; padding: 16px 20px; display: flex; justify-content: flex-end; }
+.summary-items { display: flex; flex-direction: column; gap: 7px; min-width: 260px; }
+.summary-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 13px; color: var(--muted); }
+.summary-row.grand { font-size: 16px; font-weight: 700; color: var(--primary); border-top: 1px solid #b8d0e8; padding-top: 9px; margin-top: 4px; }
+.summary-row.sub { font-size: 12px; }
+.summary-row label { font-size: 13px; color: var(--muted); }
+.discount-input { width: 130px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--font); text-align: right; background: white; }
+.discount-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,58,92,0.09); }
+
+.qid-badge { background: var(--accent-light); border: 1px solid #e0b070; border-radius: 8px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.qid-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.qid-value { font-size: 18px; font-weight: 700; color: var(--accent); font-family: monospace; letter-spacing: 1px; overflow-wrap: anywhere; }
+.edit-banner-right { margin-left: auto; text-align: right; }
+.qid-hint { font-size: 12px; color: #7a5200; margin-top: 4px; }
+
+.quot-list { display: flex; flex-direction: column; gap: 10px; }
+.quot-item { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.quot-item:hover { border-color: var(--primary); }
+.quot-title { font-weight: 700; color: var(--primary); }
+.quot-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.quot-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.badge-version { background: var(--accent-light); color: #7a5200; }
+.empty-state { text-align: center; color: var(--muted); padding: 32px; background: white; border: 1px dashed var(--border); border-radius: 8px; }
+
+.alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+.alert-success { background: var(--success-light); color: var(--success); border: 1px solid #a0dabb; }
+.alert-danger  { background: var(--danger-light);  color: var(--danger);  border: 1px solid #f0b0b0; }
+.alert-info    { background: var(--primary-light); color: var(--primary); border: 1px solid #b8d0e8; }
+.alert-warning { background: #fff8e6; color: #7a5200; border: 1px solid #f0d080; }
+
+/* Modals */
+.modal-overlay { position: fixed; inset: 0; background: rgba(10,20,40,0.6); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: white; border-radius: 12px; max-width: 720px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,0.25); }
+.modal-head { background: var(--primary); color: white; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border-radius: 12px 12px 0 0; position: sticky; top: 0; z-index: 1; }
+.modal-head h3 { font-size: 15px; }
+.modal-close { background: rgba(255,255,255,0.15); border: none; color: white; width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 16px; }
+.modal-body { padding: 20px; }
+.modal-intro { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+.subhead { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+.modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.muted-note { font-size: 12px; color: var(--muted); }
+.field-hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.passkey-input { font-family: monospace !important; letter-spacing: 1px; text-transform: uppercase; }
+.passkey-input::placeholder { font-family: var(--font); letter-spacing: 0; text-transform: none; }
+.passkey-show { font-family: monospace; font-size: 28px; font-weight: 700; letter-spacing: 3px; text-align: center; color: var(--primary); background: var(--accent-light); border: 1px dashed #e0b070; border-radius: 10px; padding: 16px; user-select: all; }
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.link-btn { background: none; border: none; padding: 0; color: var(--primary); font-family: var(--font); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; white-space: nowrap; }
+.link-btn:hover { color: var(--accent); }
+
+/* Password screen: covers the app until the access password is accepted */
+body.locked .header, body.locked .tabs, body.locked .main { display: none; }
+.gate { position: fixed; inset: 0; z-index: 9800; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+.gate-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 380px; margin: auto; padding: 28px 24px; box-shadow: 0 8px 40px rgba(10,20,40,0.12); display: flex; flex-direction: column; gap: 14px; }
+.gate-logo { width: 48px; height: 48px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto; }
+.gate-title { font-size: 18px; font-weight: 700; color: var(--primary); text-align: center; }
+.gate-note { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.5; }
+#gate-alert:empty { display: none; }
+#gate-alert .alert { margin-bottom: 0; }
+.gate .form-group input { font-size: 16px; } /* 16px stops phones zooming in on focus */
+.gate-show { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; align-self: flex-start; }
+.gate-submit { justify-content: center; width: 100%; padding: 11px 18px; font-size: 14px; }
+
+.busy { position: fixed; inset: 0; background: rgba(255,255,255,0.6); z-index: 9500; display: flex; align-items: center; justify-content: center; }
+.busy-box { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 16px 22px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); font-weight: 600; color: var(--primary); }
+.spinner { width: 20px; height: 20px; border: 3px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 860px) {
+  .item-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "num del" "body body"; }
+  .item-row .num { padding-top: 0; text-align: left; align-self: center; }
+  .item-row .del { margin-top: 0; }
+  .item-product, .item-details { grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  .item-row .lbl { padding-top: 6px; }
+  .item-details .f-desc { grid-column: 1 / -1; }
+  .item-row .amount, .item-row .calc, .item-row .f-calc .lbl { text-align: left; }
+}
+@media (max-width: 600px) {
+  .header { padding: 12px 16px; }
+  .tabs { padding: 0 8px; }
+  .main { padding: 16px; }
+  .card { padding: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .summary-items { min-width: 0; width: 100%; }
+  .edit-banner-right { margin-left: 0; text-align: left; }
+}
+
+/* Print: only the generated quotation, and only when the app started the print */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { background: #ffffff !important; }
+  body.printing .header, body.printing .tabs, body.printing .main,
+  body.printing .modal-overlay, body.printing .busy, body.printing .gate { display: none !important; }
+  body.printing #print-area { display: block !important; }
+  @page { margin: 10mm; }
+}
+#print-area { display: none; }
 </style>
+
 </head>
-<body>
-<div class="loading">
-  <strong>TATA Pravesh Quotation</strong>
-  <span>Loading the quotation form…</span>
-  <a href="https://script.google.com/macros/s/AKfycbzPd96Lv2XEbFTjV8kQiADr3rLeCoYcuvI4oNRQ8ejaEIkZhMG_HT2p1FH1rEnxElq4Ww/exec">Form not appearing? Open it directly</a>
+<body class="locked">
+<div id="print-area"></div>
+
+<!-- PASSWORD SCREEN: asked every time the page opens. Eugene sets the
+     password in the Settings tab of his Sheet (Access Password). -->
+<div class="gate" id="gate">
+  <form class="gate-box" id="gate-form" novalidate>
+    <div class="gate-logo">🚪</div>
+    <h1 class="gate-title">TATA Pravesh Quotation</h1>
+    <p class="gate-note">Enter the password to open the quotation form.</p>
+    <div id="gate-alert"></div>
+    <div class="form-group">
+      <label for="gate-password">Password</label>
+      <input type="password" id="gate-password" maxlength="100" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <label class="gate-show"><input type="checkbox" id="gate-show"> Show password</label>
+    <button class="btn btn-primary gate-submit" type="submit" id="gate-submit">🔓 Open</button>
+    <p class="gate-note">Don't have the password? Ask TATA Pravesh.</p>
+  </form>
 </div>
-<iframe src="https://script.google.com/macros/s/AKfycbzPd96Lv2XEbFTjV8kQiADr3rLeCoYcuvI4oNRQ8ejaEIkZhMG_HT2p1FH1rEnxElq4Ww/exec"
-  title="TATA Pravesh Quotation form"></iframe>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">🚪</div>
+  <div class="header-text">
+    <h1>TATA Pravesh Quotation</h1>
+    <p id="header-vendor">&nbsp;</p>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-sm btn-ghost" id="btn-edit-vendor" type="button">👤 Vendor details</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" data-tab="new-quote" type="button">📝 New Quotation</button>
+  <button class="tab" data-tab="my-quotes" type="button">📁 My Quotations</button>
+</div>
+
+<div class="main">
+
+  <!-- ===== NEW QUOTATION ===== -->
+  <div id="new-quote" class="section active">
+    <div class="section-header">
+      <h2 id="form-title">Create New Quotation</h2>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" id="btn-clear" type="button">🔄 Clear</button>
+        <button class="btn btn-primary btn-sm" id="btn-submit" type="button">📤 Submit</button>
+        <button class="btn btn-success btn-sm" id="btn-print" type="button">🖨️ Print / PDF</button>
+      </div>
+    </div>
+
+    <div id="form-alert"></div>
+
+    <div id="edit-banner" class="qid-badge" hidden>
+      <div style="font-size:22px;">📋</div>
+      <div>
+        <div class="qid-label">Quotation ID</div>
+        <div class="qid-value" id="edit-qid"></div>
+      </div>
+      <div class="edit-banner-right">
+        <span class="badge badge-version" id="edit-version"></span>
+        <div class="qid-hint" id="edit-hint"></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER -->
+    <div class="card">
+      <div class="card-title">Customer Information</div>
+      <div class="form-grid">
+        <div class="form-group"><label for="cust-name">Customer Name *</label><input type="text" id="cust-name" maxlength="120" placeholder="e.g. Rajesh Kumar"></div>
+        <div class="form-group"><label for="cust-mobile">Customer Mobile *</label><input type="tel" id="cust-mobile" maxlength="10" inputmode="numeric" placeholder="10-digit number"></div>
+        <div class="form-group full"><label for="cust-project">Site / Project Name</label><input type="text" id="cust-project" maxlength="120" placeholder="e.g. Green Villa Phase 2"></div>
+        <div class="form-group full"><label for="cust-address">Site Address</label><textarea id="cust-address" maxlength="500" placeholder="Full delivery / site address"></textarea></div>
+      </div>
+    </div>
+
+    <!-- QUOTATION DETAILS -->
+    <div class="card">
+      <div class="card-title">Quotation Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label for="quot-date">Quotation Date *</label><input type="date" id="quot-date"></div>
+        <div class="form-group">
+          <label for="quot-validity">Validity</label>
+          <input type="text" id="quot-validity" maxlength="120">
+        </div>
+        <div class="form-group"><label for="sales-name">Executive Name</label><input type="text" id="sales-name" maxlength="80" placeholder="Executive handling this quotation"></div>
+        <div class="form-group"><label for="sales-mobile">Executive Mobile</label><input type="tel" id="sales-mobile" maxlength="10" inputmode="numeric" placeholder="10-digit number"></div>
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="card">
+      <div class="card-title">Items &amp; Pricing</div>
+      <p class="field-hint" style="margin:-4px 0 12px;">Choose each product (Category, Model, Variant) and its finish. Its specification is printed on the quotation. For anything not in the list, leave the product empty and type a description.<br>Enter rates <strong>including GST</strong>. The basic rate and tax (GST @ <span class="gst-rate-text"></span>%) are worked out automatically.</p>
+      <div id="items"></div>
+      <button class="btn btn-accent btn-sm" id="btn-add-item" type="button" style="margin-top:12px;">➕ Add Item</button>
+
+      <div class="summary-box" style="margin-top:16px;">
+        <div class="summary-items">
+          <div class="summary-row"><span>Subtotal (incl. GST)</span><span id="sum-subtotal">₹ 0.00</span></div>
+          <div class="summary-row">
+            <label for="overall-discount">Discount (₹)</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="overall-discount" class="discount-input" placeholder="0">
+          </div>
+          <div class="summary-row sub"><span>Basic Amount</span><span id="sum-basic">₹ 0.00</span></div>
+          <div class="summary-row sub"><span>GST @ <span class="gst-rate-text"></span>%</span><span id="sum-gst">₹ 0.00</span></div>
+          <div class="summary-row grand"><span>Grand Total</span><span id="sum-grand">₹ 0.00</span></div>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:14px;">
+        <div class="form-group">
+          <label for="quot-terms">Terms &amp; Conditions</label>
+          <textarea id="quot-terms" rows="5" maxlength="3000" placeholder="e.g. Goods once sold will not be taken back. Delivery within 7 working days."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="quot-remarks">Additional Remarks</label>
+          <textarea id="quot-remarks" rows="5" maxlength="1000" placeholder="e.g. Installation included. Colour: walnut. Site visit on 28 Oct."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MY QUOTATIONS ===== -->
+  <div id="my-quotes" class="section">
+    <div class="section-header">
+      <h2>My Quotations</h2>
+      <button class="btn btn-outline btn-sm" id="btn-refresh" type="button">🔄 Refresh</button>
+    </div>
+    <div class="card">
+      <div class="form-group">
+        <label for="search">Search by customer, mobile, project or quotation ID</label>
+        <input type="text" id="search" placeholder="Type to filter…">
+      </div>
+    </div>
+    <div id="list-alert"></div>
+    <div id="quote-list" class="quot-list"></div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- VENDOR DETAILS MODAL -->
+<div class="modal-overlay" id="vendor-modal" role="dialog" aria-modal="true" aria-labelledby="vendor-modal-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="vendor-modal-title">👤 Vendor Details</h3>
+      <button class="modal-close" id="vendor-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <form class="modal-body" id="vendor-form" novalidate>
+      <p class="modal-intro" id="vendor-intro"></p>
+      <div id="vendor-alert"></div>
+      <div class="form-grid">
+        <div class="form-group"><label for="v-companyName">Company / Firm Name *</label><input type="text" id="v-companyName" maxlength="120"></div>
+        <div class="form-group"><label for="v-contactPerson">Contact Person *</label><input type="text" id="v-contactPerson" maxlength="80"></div>
+        <div class="form-group"><label for="v-mobile">Mobile *</label><input type="tel" id="v-mobile" maxlength="10" inputmode="numeric" placeholder="10-digit number"></div>
+        <div class="form-group">
+          <label for="v-passkey">Passkey</label>
+          <input type="text" id="v-passkey" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" class="passkey-input" placeholder="Leave empty to get one">
+          <span class="field-hint" id="v-passkey-hint">First time? Leave it empty and a passkey will be created for you.</span>
+        </div>
+        <div class="form-group full"><label for="v-email">Email</label><input type="email" id="v-email" maxlength="120"></div>
+        <div class="form-group full"><label for="v-address">Address</label><textarea id="v-address" maxlength="500"></textarea></div>
+        <div class="form-group"><label for="v-gstin">GSTIN</label><input type="text" id="v-gstin" maxlength="20"></div>
+        <div class="form-group"><label for="v-pan">PAN</label><input type="text" id="v-pan" maxlength="12"></div>
+      </div>
+      <div class="subhead">Bank details (printed on quotations)</div>
+      <div class="form-grid">
+        <div class="form-group"><label for="v-bankName">Bank Name</label><input type="text" id="v-bankName" maxlength="80"></div>
+        <div class="form-group"><label for="v-accHolder">Account Holder</label><input type="text" id="v-accHolder" maxlength="80"></div>
+        <div class="form-group"><label for="v-accNo">Account Number</label><input type="text" id="v-accNo" maxlength="30"></div>
+        <div class="form-group"><label for="v-ifsc">IFSC</label><input type="text" id="v-ifsc" maxlength="15"></div>
+        <div class="form-group"><label for="v-branch">Branch</label><input type="text" id="v-branch" maxlength="80"></div>
+        <div class="form-group"><label for="v-upi">UPI ID</label><input type="text" id="v-upi" maxlength="80"></div>
+      </div>
+      <div class="subhead">Quotation defaults</div>
+      <p class="field-hint" style="margin-bottom:10px;">Filled in with TATA Pravesh’s standard text. Change them if you need to.</p>
+      <div class="form-grid">
+        <div class="form-group full">
+          <div class="label-row"><label for="v-validity">Validity</label><button class="link-btn" type="button" data-reset="validity">Use standard</button></div>
+          <input type="text" id="v-validity" maxlength="120">
+        </div>
+        <div class="form-group full">
+          <div class="label-row"><label for="v-defaultTerms">Default Terms &amp; Conditions</label><button class="link-btn" type="button" data-reset="defaultTerms">Use standard</button></div>
+          <textarea id="v-defaultTerms" rows="5" maxlength="3000"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="muted-note">Saved on this device only.</span>
+        <button class="btn btn-primary" type="submit" id="vendor-save">💾 Save details</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- VERSIONS MODAL -->
+<div class="modal-overlay" id="versions-modal" role="dialog" aria-modal="true" aria-labelledby="versions-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="versions-title">📜 Version History</h3>
+      <button class="modal-close" id="versions-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="versions-body"></div>
+  </div>
+</div>
+
+<!-- NEW PASSKEY (shown once, right after sign-up) -->
+<div class="modal-overlay" id="passkey-modal" role="dialog" aria-modal="true" aria-labelledby="passkey-title">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-head"><h3 id="passkey-title">🔑 Your passkey</h3></div>
+    <div class="modal-body">
+      <p class="modal-intro">You're registered. Write this passkey down or take a screenshot. You'll need it with your mobile number on any other phone or computer.</p>
+      <div class="passkey-show" id="passkey-value"></div>
+      <p class="field-hint" style="margin-top:10px;">This browser remembers it for you, and you can see it later under <strong>Vendor details</strong>. TATA Pravesh can also see it if you need help.</p>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button class="btn btn-primary" id="passkey-done" type="button">I've noted it down</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUSY OVERLAY -->
+<div class="busy" id="busy" hidden><div class="busy-box"><div class="spinner"></div><span id="busy-text">Working…</span></div></div>
+
+<script>
+// Generated by scripts/gen-logos.sh — do not edit by hand.
+window.LOGOS = {
+  tata: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBARXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAABBKADAAQAAAABAAAAoAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/+IB2ElDQ19QUk9GSUxFAAEBAAAByAAAAAAEMAAAbW50clJHQiBYWVogB+AAAQABAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJZGVzYwAAAPAAAAAkclhZWgAAARQAAAAUZ1hZWgAAASgAAAAUYlhZWgAAATwAAAAUd3RwdAAAAVAAAAAUclRSQwAAAWQAAAAoZ1RSQwAAAWQAAAAoYlRSQwAAAWQAAAAoY3BydAAAAYwAAAA8bWx1YwAAAAAAAAABAAAADGVuVVMAAAAIAAAAHABzAFIARwBCWFlaIAAAAAAAAG+iAAA49QAAA5BYWVogAAAAAAAAYpkAALeFAAAY2lhZWiAAAAAAAAAkoAAAD4QAALbPWFlaIAAAAAAAAPbWAAEAAAAA0y1wYXJhAAAAAAAEAAAAAmZmAADypwAADVkAABPQAAAKWwAAAAAAAAAAbWx1YwAAAAAAAAABAAAADGVuVVMAAAAgAAAAHABHAG8AbwBnAGwAZQAgAEkAbgBjAC4AIAAyADAAMQA2/8AAEQgAoAEEAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMAAgICAgICAwICAwUDAwMFBgUFBQUGCAYGBgYGCAoICAgICAgKCgoKCgoKCgwMDAwMDA4ODg4ODw8PDw8PDw8PD//bAEMBAgICBAQEBwQEBxALCQsQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEP/dAAQAEf/aAAwDAQACEQMRAD8A/fyis7R2Z9JsmclmMERJPJJ2itGgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//0P3q0X/kD2P/AFwi/wDQBWlWbov/ACB7H/rhF/6AK0qACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0f3q0X/kD2P/AFwi/wDQBWlXgvxo8ba98O/gfe+LvDTpHqNhawNE0ib1BO0HKnrwa/Mb/huX4+f8/lh/4Br/AI19jw9wPjMzouvh3GydtXb9PM+B4p8RsBlGIWHxSk5NX0Satqu67H7Z0V+Jn/Dcvx8/5/LD/wAA1/xo/wCG5fj5/wA/lh/4Br/jXv8A/EJc07w+9/5HzX/EcMn/AJZ/+Ar/AOSP2zor5D/ZF+Mfjb4xeHNb1PxrNDLPY3McUXkxCIBWUk5AJz0rxb9p79rHxx8O/iL/AMId8PZ7ZIrGFTdGaETEzPyACSMYHX6181hODsZXx88vhbnjvrp99v0Prsdx7gcPltPNKl+Seysr6+V/LufpLRX4mD9uX4+Z/wCPyw/8A1/xr9Xvgt8RI/ij8NdH8Y7lNzcxbbkKMBZ04cY7c8j61fEXBWNyynGriLNN20d/v0Rnwr4g4DOKs6OF5lKKv7yS08tWeq0V+QPxH/bJ+Nvhnx5r3h/S7uyW00+7lhiD2qswRTxk55riv+G5fj5/z+WH/gGv+Ne7R8KszqQU4uFmr7v/ACPm8R41ZRTqSpyjO6dtl0/7eP2zor8TP+G5fj5/z+WH/gGv+Net/Av9rX4xePvinoXhPxDdWb6ffylZRHbKjEAZ4bJxWOO8MMxw9Gdeo42im3q+nyN8t8YcqxWIhhqcZ80mkrpWu/mfqxRXzt+018X7v4O/DqTW9GeNdYu5FhtBIu9dx5JK9wBX5q/8Ny/Hz/n8sP8AwDX/ABrz8h4Cx2Y0PrFCyje2rt+h6nEviZl2VYn6riFJysn7qTtf5o/bOivg79kr9pbxR8W9Y1Xwx48lgfUIoxPamGIRBkHDAgE5I6194189nOT1sBiJYav8S7bH1OQZ9QzLCxxeGvyvvvp3CiiuA+JvxE0P4W+Dr7xjrxJgtF+WNfvSSH7qL7k1w4fDzq1I0qavJuyR6OLxdOhSlWrStGKu32R39FfjzcftQ/tPfFvWriD4X2MttbxnIg0+1WdkU9PMlkDDP5V3nww+Lf7XVj8R9D8JeObOc2upziOT+0LEIAg5YrLGFGQPf8K+2xXAGIo05Sq1qalFXceb3vy3PzzBeJ+GxFWMaOHquEnZS5fd3tvfY/UqivzW+Ofxn/ae8L/EvVdE8A2VzNoluV8hk0v7QpyOcSbDnn3r581b9r39p/QbsWGuXS6fckAiK402OJ8HodrKDzV5f4dYvFQjOlVpu6vbm1+asZ5p4q4LB1JQrUKqs7X5VZvybf3H7WUV+O0f7Rn7Zk0SzQ6fdSI4DKy6LkEHoQRHyK+j/jn8cfiv8Pfg34K8U6dcrY67qwUXvnWqZ3bckeW4+U57YrmrcC4mFelh41YSlNtK0r2sr66aHZQ8SMLPD1sTKhUjGmk3zRte7tprqffVFfjZpP7TX7X2v2a6jodvNqFq5IEtvpAljJHUBlQivYfg18Z/2qfEPxL0TRvHOnXUOiXMrLcs+leQoUKSMybBt5x3rTHcA4jD05znXp+7e6UtdOlrbmOW+JuGxVSnTp4ar77STcNNet77H6ZUV8Hfth/HX4j/AAg1Tw/beBr6K0j1CGV5hJAk2SrYGN44r5ksP2kf2x9Vs4tQ0yyuLu1nG6OWLRw6Op7qyoQR9KnL+AsViMNDFqpCMZbc0rfoXmniXg8LjKmCdGpOcN+WKa79z9jKK/Or9n34u/tM+K/iZY6L8SbC5g0OWKUyPJpn2ZQyj5f3mwY596b+1x+0P8UvhN49sNC8E6hDa2c9kszrJbxyneWIzlgT2rmpcGYipjlgKdSEpWvdO8fvtv8AI7K3H+FpZd/aVWlOMObls42lf0b2+Z+i9Fcd8PdXv9f8DaDreqOJLu+s4ZpWACgu6gkgDgc12NfJ1IOMnF9D7elUU4qa6hRRRUFn/9L9pvHfw9tvin8LZPA93ePYRalbQKZo1Dsm0KeFJAPSvgD4kfsL+HvAngbWvF0Hiu7u5NKtnnWJraNVcoM4JDEiv1D0X/kD2P8A1wi/9AFeV/tC/wDJFvF//YPm/wDQa+s4X4hxuGrU8PQqOMJSV1prdpHw/GfC+AxeHq4rEUlKcYOz10sm117n8+NfaX7Of7Kuj/HLwle+JL/xBcaVJaXJgEcUKSBhtznLEGvi0dK/YD/gn7/yS7WP+wif/QBX754i5piMHl3tsNPllzJXP5p8KsmwuOzT2GLgpR5W7P5HrPwv+E+h/sv+BfEl2Nak1O1Km8kkmjWLZ5SHgbSc5r8SvGHiS78X+KdV8UXzFptTuJJznsGPA/AYFfrT+3Z8Q/8AhG/htB4Os5Nt34il2uAeRBHy/wCfA/GvyB0vTrjV9StdLtFLzXcqRIo6lnOBXieGmGn9XrZpineVR7vsv+D+R73i3i6f1ujk+DVoUlsv5pdPut95TeOSPaZFK7xuXIxkeo9q/Sr/AIJ/fEQRXetfDS+l4uB9stQT/EvEij6jB/CuA/a9+C1v8PfDXgfWNMhCx29mmnXRA6zKN4Y/Ulq+WvhF43uPh18RtD8WwMQtncJ5oH8UTHa4P1BNezmTp57ks501q02vJxf9feeHlHteHOIIQrPRNJ+cZL9L/gfph4v/AGDPD3i3xRqniabxdd276nO87RrbRsELnOAS3NfmX8WPBFv8OPH+r+DLW6e9i0yXyxM6hGfjOSBkCv6J7W5hvbWK8tmDxToroR0KsMg1+CP7UH/JdPFX/Xz/AEFfH+F/EGNxWJnRxFRyjGOidtNUj7vxh4Xy/B4SniMJSUZSlq1fXRvucz8EvhxafFj4iaf4Ivb19PivQ5M0aB2XYM8KcA1+nXwz/Yk0H4a+NtM8a2nim6vpdNcusL26Ir5GMEhiRXwd+xz/AMl90H/dm/8AQa/a3xn4jtPCPhXVPEt6wSLT7eSUk+qjgfia5fErOsdDHLBUKjUZxSt3vdHb4TcPZdPLXmGJppzhJvm10sk+/Q/Jj9uv4iDxJ8RrbwfZybrXQI8SAHgzycn8hxXw2scjI0iqSqY3EDgZ6ZNbnirxBd+KvEepeI79i8+oTvMxP+0cj8hX258DvgUviz9nHxn4guIM32pAtZkjkC1+bj6nNfoyxFDI8voUp94x+b3f5s/J/qmI4hzPE1ob2lP5LZfkj5a+CXjub4c/E7QvFCNthhnWOcdjFIdrZ/PNf0LWl1DfWsN5bMHinRXRh0KsMg1/Mq6PG7RuNrKSCO4Ir9zv2Q/iKPH3wg0+K5l33+i/6HNk84T7h/EV8F4vZNeNLHwX91/mv1P0zwLz606uWze/vR/J/ofUlfF37c+gaxrPweF3paNLFp10k1wqjP7vpuI9BX2jVe7tLW/tpbK9iWeCZSjxuAysp4IIPUGvx7JcyeDxVPFJX5Xex+8cQZQsfgquDk7c6tfsflT+xl8f/h34A0a78D+MpV0ia7uPOivXH7p9wxtkYfdx2J4r9TtN1TS9as49R0m6ivrWQZSWF1kQ/RlyK+EPip+wb4Q8RzXGsfDu/bQLyUl/ssg8y0LHnC/xID7ZHtXxT4L8Z/FH9lr4oDw7qkrxQwzIl5ZFy9vNE5xvQdAcchhg1+k47JMBnjqYvLajVX4nCX42/p/I/JMt4hzPh2NLBZtSUqF+WNSPTtdf8M/U/dWvxh/bj/5LnD/162/86/ZHTb6HU9PttSt/9VdRpKv0cAj+dfjd+3H/AMlzh/69bf8AnXl+FytmbT/ll+h7HjI08pg1/PH9T9d/BX/In6J/15W//osV8M/8FCv+RJ8O/wDX4/8A6DX3N4K/5E/RP+vK3/8ARYr4Z/4KFf8AIk+Hf+vx/wD0GvL4F/5HVH1f5M9jxI/5J+v/AIV+aNT9kT4rfDbwp8GbHSPEviWw029SeZjDPcJG4BbglSc819caB8WPhr4q1JNH8N+JrDUr6QFlhgnSSQhepCg54r8vPgT+x3ovxh+H9t41vfEtxpss8kkZhjt0kUbDjO5mB5r63+Dn7HOi/B/xzbeN7LxLcalLbxSRiGS3SNSJABncrE8Yr1OKsHk/tsRONeXtbvTl0vfa/Y8jgvH588Phac8PD2No+9za8tt7X3Pnv/goj/yHPCX/AF7zf+hivpH9n74x/CvQfg74X0nWvFem2d7bWaLLDLcorow7MCcg183/APBRH/kOeEv+veb/ANDFZ/wt/Yd0H4ieAdG8Z3Piu6spNVgWZoUto3VCewYsCa+hq0MDUyDBrH1HBXdrK+t2fL0cTmVLibHvLaUZytG/M7WVkfpN4b+J/wAPPGN82meFfEVjqt2iGQxW06yOEHBJCnpX5af8FAf+Sq6V/wBg1P8A0Nq+zfgZ+ydpHwQ8WT+KrDxDPqsk9u1uYpYEjADEHOVY+lfGX/BQH/kqulf9g1P/AENq83gOlhYZ5y4OblDlerVnsep4k1sbU4d5sfBQqc6uk7rd21P1B+Ef/JMPC3/YOtv/AEAV6JXnfwj/AOSYeFv+wdbf+gCvRK/L8X/Fn6v8z9lwX8GHovyCiiiuc6T/0/3q0X/kD2P/AFwi/wDQBXlf7Q3/ACRbxf8A9g+b/wBBr1TRf+QPY/8AXCL/ANAFP1PS9O1qwn0rVrZLuzuVKSxSqGR1PUMD1FdeBxCo14VWr8rT+5nDmeEeIw1Sgnbmi196sfzMgjHWv2A/4J+kD4W6yc8DUT/6AK+m/wDhQ3wX/wChK0n/AMBI/wDCu18OeDvCvhCyl03wtpVtpVrM254raMRozYxkhe+K/SeL/EOlmeE+rQpOLune99j8n4F8La2UY763OspKzVkmtz8Uf2vPiIPHvxi1CK2l32Ohj7FDg8bkOZD+LcfhVz9jfwF/wm3xm0+7uI99noKm9lzyNycIPxYiv1yn+BvwduZpLi48G6XJLKxd2a1QszMckkkckmul8MfD7wR4Kknl8JaFZ6Q9yAsjW0KxFwOQDtHNaYrxGpf2Y8uw1Fx93lvdfP7zDBeFFb+11mmLrqXvczVn8vu0PNP2l/AQ+IXwe13SIk33dvF9qt+ORJD8wx9cYr8Bj8pIPBHb0Nf04yRpKjRSKGRwQQeQQeoryp/gT8GpHaSTwXpTM5JJNrHkk8k9K4eC+PlldCdCpTck3dWdrdz0vEDwyec4mGJpVFCSVndXv2PNv2RfiKvj/wCD+nJcS+Zf6L/oc/OT8n3CfqK/Kn9qEj/henirn/l5/oK/czwx4F8HeCkmTwlo1rpC3JBkFtEsQcjoTt61hav8HvhZr2ozatrXhTTr69uDukmmt0d3PqSRk1z8PcY0MvzCti4Um4zvZX2u7nXxRwHiczyzD4KdZKdO15WetlY/HP8AY4I/4X7oP+7N/wCg19w/t4/EMeH/AABZ+CrSXbc69LmQA8iCPk/ma+sND+Evwy8M6lHrHh7wvp+nX0Odk0FuiSLnrhgM1d8S/DbwD4yu477xXoFlq1xEuxHuYVlZV9AWHArTMONMPiM2p5jOk+WCXu3W6vYxy3w/xOFyOrlNOsuabfvWeztdW+R/OZp9lNqd/babajfNdSJEgHUs5wP51/RL8MPBlr4K+HOi+EUQBLW0RJB6sy5fP4mqdl8E/hFpt3Df2Hg/TLe5t2DxyJaxhkYdCDjgivUKw4242/tb2cYQcYxv16nT4e+Hv9i+1lUmpynZXStZLofz6/tC+Bm+Hnxa17Qguy3eY3EHYGOU7hivc/2GfiMPC/xMl8I3ku2z8Qx7FBPAnTlfzHFfq74j+GPw88X3y6n4p8O2Oq3aqEEtxAkjhR0GSOlZen/Bb4TaTew6lpnhHTbW6t2Dxyx2yK6MOhBAyDXt47xHo4rLXgcRRbk4pXut11Pnst8J6+CzZZjhq6UVJvls9nuvuPTq+d/2jfjfL8DvC9jr1pZR6hcXdysQhkYoCnViGHQ46V9EVj634f0LxLYvpniHT4NStH6xXEayIfwYGvzPLa9GnXhPEQ54LdXtc/XM3w1ethp08NU5JtaSte3yPhGz/wCChnw9ksfMvvDepRXYX/VoYnQt7OWU4/CvizWdR8WftXfG6O90jTGh+0vEmxfmW3tozy0j4xnFfqvP+yt+z9cXBupPBloHJzhWlVf++VcL+les+FvBHhDwRZf2d4R0e20m3PVbeNU3f7xHJ/EmvvKHFuW4KM55ZhnGpJWvKV0r9j80xHA+b5hKnDN8XGVKLvaMbNtd9Ea+j6cmkaTZ6XGcraQxxA+uxQM/pX45ftx/8lzh/wCvW3/nX7P1514m+Efwy8Z6mNa8VeGrHVb4KFE1xCHfavQZPpXz/CXEMcuxbxNSLldNaeZ9TxvwtPNcFHC0pqNpJ6+RveCv+RP0T/ryt/8A0WK+Gf8AgoV/yJPh3/r8f/0Gv0Gtra3s7eK0tYxFDCoREUYCqowAPYCuZ8WeA/Bvju2hs/GWj22sQW7b40uYxIqseMgHvXHw9m8cFj4YuUbqLbsd3FORTzDLamBhJJySV35NH5Z/AP8AbB8LfCD4eW3gzU9AvL+eCWSQywyRqhDnIADHNfRXhP8Abx8G+LPE2l+GLXwxfwTapcJbpI8sJVS5wCcHOB7V9D/8M6fAr/oRtK/8B1q5p3wE+DGk39vqmmeDdNtru1cSRSpAodHXowPYivpcyz3I8Q6lX6rLnld35ur62v3Pk8p4a4iwqpUfrsPZwsrci2XS9ux8Ff8ABRE/8TvwkfW3m/8AQxSfCn9t7wh8Pfh9ong298OX13PpdusLyxyRBHK9wCc4+tfo14t+GngDx5LbzeMtBtNZe1BWI3MYkKA9QM9M1x//AAzp8Cv+hG0r/wAB1rXC8V5dLL6OBxuHlPkvtK27ZjjOCs1hmlfMcvxMYe0to430SXe54b8Of22/CXxG8a6X4KsPDl9aT6pIY0lkkiKIQpbJCnPbtXyp/wAFAf8Akqulf9g5P/Q2r9MdE+B/wh8N6pb63oPhLTrC/tG3RTxQKrocYyCOnFafiv4U/DfxzfJqfjDw5ZavdxJ5ay3MQdgg5wCe1c+V8TYDA5jHF4WhJQUWmr3d31uzpzng/M8xyqWCxuIjKo5JqXLZWXSysfAXg39vbwt4X8KaR4cl8K3s76bbRW7SLPEAxjULkAjvX0B8Fv2utB+M/jMeDdO8P3OmymCSfzZZUdcRkDGFGec16t/wzp8Cv+hG0r/wHWuh8MfCH4YeC9T/ALZ8J+GbHSr7YY/Ot4Qj7G6jI7HFc+Z5rklWlP2GFlGb2bk3Z+lzqyjJeIKNam8TjIyprdKCTa7Xsej0UUV8Ofop/9T96tF/5A9j/wBcIv8A0AVpVl6OQui2LHoLeI/+OCvhj49ftE6Ze28Wg+E2uorqzu3W4bJhUhAVO1lOTzXDm2JqYbCVMXCHNyW0vbd2WpxYzNsHhHGWNq8kX1s3+C1Z990V+UXjD423viDwN4d8OeHNRv7TU7J5HvJfMZN27OAHDZYDPevtf4CfFDSPF2hWnha3a6uNR0q0Q3M84yHbOD85JJ5PetcpliMXh3io0mqat726v1Xyelzw8v4vwmKxk8NQd4r4Zfzei6WPoaivzS8SeP8A4g+Ev+ClHhjwTd+Ir5vB3izw9M8WmNO5s1uoVfLrFnbu4XnFfPOg/tN/Eu5/4KcXfg6XXr9/h9JdNoUdg07GxF4LbcCI87d+/nOK6T6k/bOivzU+Gvj/AOIHjL/gor8RfDB8RXzeDfB2iQL/AGZ57fYlupQvzmLO3dh85x2r7n0L4u/CzxP4jufB/hzxdpWp65Z7hNZW15DLcIV+9mNWLcd+OKAPRKK+Bv8Ago98WPFvwr/Zzu5fh/qNzpnibXLyCxsZrOQx3Cs5y3lsuCDgdq639kv4qa78UP2RdG8Za3fTXOvQabc295cSuWmN1bKyszMed2R1oA+zKK+C/wDgnZ468YeP/gFPr/jrW7vXdQXWdSh+0XszTSCKKUhV3OSdqjoO1fWGh/F34V+JvEdx4P8ADvi7StT1y0JEtlb3sMtwhXrmNWLcd+OKAPRKK4Hxl8VPhp8O5rW38eeKdM8Py3xxAl9dxW7SH/ZEjAmvmT9vnx74h8Ifsl+LPG3w81ybS9Qiigktb+wmKOFZx8ySIehHcHmgD7Zor4J/Zl/ait/Gf7F8Hxr8T3puNQ8O6dOupSSNudrm1UjLE9S5x9a8f/4Jb/Gn4hfG3wn8Q/FPxA1681lhrJNqt3M0i20DqWEcYY/KoGOBxQB+q1Fec6R8X/hV4g8TT+C9D8X6Tf69bEiSxgvYZLlSvUGNWLZHfivjHxv8QfHNl/wUQ8EfD+0168h8NXvh65uJ9NWZhayTKeHaPO0sOxxQB+ilFc3pvjLwlrOsX/h7SdZs73U9Lx9rtYZ0kmt89PNRSSn44rn9J+Lvws17xPP4K0TxdpV/r9tkS2EF5DJcoV6gxqxbI78cUAeiUV+Nv/BQ/wAE/G74Y6befG7wX8bfEukWuqapZ2UeiWk7w2lutwwQlCrjp1xivtP4B+CtV/Z7+H974l+Mfxgv/F1lqiW919t8R3CxpZBowTGjyORgk+tAH1/RXG+H/iJ4C8V+HpPFvhnxFYaposIZpL22uY5bdAvLFpFYqMd8mufsfjj8GtU1a20LTfHGi3Wo3sZlgt47+B5JEH8SqHyR9KAPUqK4fwl8Tfh349ub6z8EeJtO16fTG2XUdldRXDQtyMOEYleh61R1D4wfCrSfFcXgXVPF+k2niKcgJp8t7Cl0xPQCItuyewxmgD0aiuY1vxt4P8NX1ppviLW7LTLu/DtbxXNxHC8wjGXKByCwUcnHQVkp8U/hrJpWn64ninTDp2rTG3s7n7XF5NxMpwUifdh2B7KTQB3tFcRb/Ev4eXeg3/im18S6dLo2lu8V1erdRG2heM4dXl3bAVPBBNUtF+Lnws8R+G7vxhoHi3StQ0Owz9ovYLyKS3hx/wA9JFYqv4kUAeiUVxs/xE8BWul6Zrdz4i0+LT9ZdIrG4a6iEV08n3Vhcthy3YKTmrk3jTwhbeJIPB1xrVnHrt1H50Vg06C6kjH8axZ3lfcDFAHTUUUUAf/V/dOXVLfRfBn9r3Y3Q2diJXAOCVWPJGa/KH4qeK/hz4i8Nw+KfCmjy6UkhZyJJPMeSVm6EknHev1ptdPstV8M2+m6jCtxa3NqkckbcqyMgBB9jXxT8Wv2Z9R8Qa5YWHgfQrWy8PWs9uzRI6RoUDZl+UnPQ/jX5/x5gMbiI0I4Zvl5lzJK7t3v0Xc/R+AKfD9Z1MPntPmi+7tFxS+G3du1n0sfA+rePvBt1q+nT+H9Hm0qzjtUiuw8xlMs4+9IP7oPoK/UD9l3Vfh54i0nU9Z8B6LLpgjMVvPJLO03muBnjd0/CvnnxR+yb4l1L44Q6no3huztPA8dxb7o1ljVWhQDzP3Wdxyc1+hXhXwV4U8D2UmneEdLg0m2lfzHjgXYrN0yR619TkGMzCGHeDrNezi3bRr7rWVvVHR4jZXwjD6vicjpONVwjdJxcY76S0vzpaOzS7n5wftqCDwV+1D+zx8V5P3cUOpXOmzydPlnTcAT+Br4TttLm074S6J+1S+RcyfFqTUXm/6c3mNuvP8Ad5r9A/8Agqj4P8Q+IP2c7bxD4Qs57zWvDOr2l5brbRtLKMt5bFVQEnAbJrk/EXwQ1NP+CXMXgKCwlOt2ugpqghEbGb7YH+1Y2Abt+TjGM5r1z8wPGvBOtXtr4e/bN+POjTFLme4msLS4U4KrbQkEq3txXx14Z8Rfs3eHPC/7P+t/BJpIfi1pms2cmu3EVtdJLOlwx84SzOojkUEgcE8fjX6Ffsm/BfxZ4o/4J4eLfDmrWc0Hibx4uq3DR3EbRSvNIuyPcrgEZK8Z9a84+Av7UHxMHhn4Ufs2/Db4ZXtt440W4j0/xJPrGlsLS1s7diHlWUFfmK4IJ4478UAe8ftlahpvjf8Aao+BPwg1K6ji0+3ubjWb0SuqJsjUou4sQKyf2Edbg0fQvjz8G1mWUeFdY1Ga32sGU292juCpHGMntXB+Jf2ffDn7X37eHjqD4uaLfXHg7wdpcFpaMrT2iST55KSrt3D2BqT4IfBC0/Zr/bY8ZfCT4f6Ve2fgvxl4bJtJZPOnhS4Cn5WnfIzk9Cc0AbH7IOkeMde/4J/+PNG+H5ceIby71yOz8ttrmRpDwp7MRkCvn39ln4a/sx/Ehvh54a0S/l+FPx18AXon1WG7geO/1SRCfNQtI6iRW9iSP7uK9/8A2Qtf+NHwp+G3xL/Z8sPBV9pvxA8NTajqmlXV9bM2l34mkLRhJMrvJHYH8a8C8Z/ErWf2ufGnwj0XR/hhquhfGTw1q8M3iDVW05rO3tYYG/ejz8kshx8obp2zQB6xL8J/A37SX7XP7QDfFbTE8QQ+E9HS00yO4LFbVvLJ8yMAja2ec15rFrt/qv8AwSZ8Q2F/M9x/Yl7NYRNIxYiKC5wi5PYCvRPiR491j9kf9qD4teIvFHhTWdY0b4naSg0q60u0a5R70IU8tyMBeTz39qztS+E/jnwj/wAEsdY0HWdFuodf1qZtRawETPcILmfeqmNQWzjqMcUAfLENr4t8E6hF+x/4dtpf7H+M7aFqtu6/cigdFa7UAdjt5r7X/YA8H2z+B/2gvA2namfD9uus3Nil6gH+ixrEU8wZKj5QM9RX3P8ACf4KeANZ8NfDH4n+ItCDeL/DOhQ21pcyF0kgWSIb1KZAJ/3hkV8Cfs8eAvHeq/CL9qXw7pOn3dnqus6rfixDxPE0+5Wx5ZYDdu6AigD5R8dW37IvwuuPhRoH7PPiaLxF8SdB8UW8epa7bQTxTXaSSYl8ybHlOMnGFY19Fftt/G+w/Z+/bM0H4oXo8y4sfB92lpH/AM9LqX5Yh9M8n6V83SfECLxX8GPgr8E/C3wz1zS9c8E+ILI69cvpbx28cqSgZMgBZy55JIGO9feHxw+EunfEz/goT4BtvFmgyapoEfhu43yPCz2yTYIXc2Nm4Z4BNAF74JeFbf4afsLeNvjXp2qJqvjHx3pd5reo6pGcs08ynbGrdQIgcAetfl/ofiT9nDQ/hn8F9c+FDSL8ZrDXLSfV7qO2ukmmWeXEwkmZRG6jPZjX6K/s7+E/HGn/AA7+O/7GOsWV0p0j7c2gTyxOsM9pdgsiRyEbThsDANeYfAr9pj4n6B4J+HH7Mvw9+GN6nxE0a8Sw1qbVdKb7Fb2UT/PMsoZTkr0J4+tAH1F/wVElNx+zHpc7dZNd0lj+MgNef/tjaZZ/ET4i/s0fBrxGpuvDeuzxz31mxIjuBFCuFcDqK9X/AOCm+ja1rX7OVhZaVYzahdLruls0dtE8rYWUbm2oCcD9K8//AG0NL8TeDNQ+A37Qen6Fe63pfgCaH+1YbGFprmKCWFQXEY54PX9aAPHPB3hzQvhB8av2ovg74GtF0vwqfDX9oW9hET5MMjRkHYpJwMV8k69+z98J7L9gf4Y/Faw0KO18W6lrlrDdalEzrcTRXE/lujMD93bwAOlfZHwoGvfG3xX+0d+0pYeHNT0nw74h0JtN0hL+2aG4ufKjOSsfJPpxnmvPfEnhTxS//BNj4U6KmjXrajb6/p7yWwtpTMii5yS0e3cAB1JFAHs/hP4aeBPgD+3Z4N0z4UaTH4e07WvA93c31vblhHcSweWVdwSctkkk+tfHdj8H/BXj/wDYt+L/AO0nr+nrdfEKHxFd3ltq7Mxurf7PdKiqjZ4XrxX6N+JfD2r337e/w2vBY3B08eCL23luBE5hR3MQCs+Nob2JzX533/inxp8Nvgb8TP2HbnwLr1z438R+IZhpUkFkz2U1pdXCyed5w/hGOoBGOSRzQB7j+03oOmfHTxt+yDovjYy3Fl4otW+3bHKPKjQI7qXUggPjDYPQmvRf+CiHwe8B+Hfh78D/AIQ+EdPGg+GpfFkNmtvaMyeXFPtEmxiSwJBPOetafxl+HviLw38cf2QdCj0+4uE8NpJb3csMTyRQlLcL+8dQQoyMDJFen/8ABRHRdY1i8+CB0iwuL77L4ytJZvIieXy4wVyz7Qdqj1PFAHj/AO2d8Hvh58PfB3wT/Z38B6Smi+D/ABX4tg/tGzhd9t0ECl/MYsSxfcc89a4e8+DPhDwF+1T8X/gD8ONNTSPDPjPwA9z/AGdASIFu448o6oSQCW/nX07/AMFFPDPitfC/w2+LXhfRrnXR8OvENvqN9bWcZln+yHAkdUHJ27fwzzxXnX7MuvX/AO0p+2R4t/aP0rw5qmjeDLLQYNGtJdUtjbPcTHBkCqScgYOcE9RQB+bvjnxnrnin9lj4DeFNBcteeAm1PV7teSVj0e6SJc+mADiv0b+ClxbfGH/gon4j+IsI8+y8JeEtNt4X6hZbyJGOD68N+dfNv7O/7PHiub45ftCeDdf0u4j0PRNI1rT9JaSF0ic6nLJL+6YjDcgH5fWvpP8A4JOeBPF2leBvG/jrx5ZXFpq2r6mlkn2qFoZDb2ESxocOAcZzz0NAH630UUUAf//W/erRf+QPY/8AXCL/ANAFaVZui/8AIHsf+uEX/oArSoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//X/e/TYZLbTrW2lGHiiRGxzyqgGrtFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB/9D9/KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=',
+  pravesh: 'data:image/jpeg;base64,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fYoN27kn3Jpn9nWu8yYOTgHk9q8xZo4ufs425nJqz25k1ba7tpu7abI7pZcpKPPK9klqt7O66n81lpoGpJ8D/jPYx2x/4SlrrVRHEmn6iNUFr/aylS05byZYTHjakQD7MY4zX0/8OvHHhL4S/Fr4YeLJWeHwymkeIre6n0bTNRisxeSy2/lh4JhLKHIB+ZvlODjAr9tjZQnHLce5pRZQqCAW+brzzWtXOPaKUZU9Hfr3jy9um6MqeV8jTjPa3TtK/frfU/NH4rfB/wASfGv9pzUU0WO0tbRNE0SdNXuFl+1WhS6lkJsyuFErKAGywwCMgjivki48D/FvS7G91vw3pz2d3q8fi1LS40tJY9QumW8BeO6J4Ym3Dtaled447V+8R0+2ZQpB496U6fakYwfzrmpZnUp2XKmlbfyVvxOipl8ZPmvr/wAG5+Jnxit/hhqWmalefs7WMsPhuLwyI/EYtreaK2djd2xtkkVgC9yqiUycFwmd/UV2Pj220M+JtS8Z/AKxuIPh/pM2gXmqGzt5Y7R7u1v1eWW3iwC3lW2fPMa4IxnJBr9gl0+1Q5VevB5604WVsucDqMde1EcxaUVy7d3fe2+m+mj/AMhSwHNzXlv2Xr5+eqPyH8Watp/i/wCKWqfFLxBHeX3wo1HxHbJfzLDMbedbbT/LikeMDe1qlycOdpQsATkA16x8R/hd8APH178LNc8A+HbC+0efxGbZ3t7UrEbVbe4JVhtGI/MweRt3Yr9JDawntjjGB0xUB061ICkHA5Az0rJ4x3i4qzStv0tbtv59TX6pdNSd767db3+7yHafbxWllFa26COOJQiKowFUcAAe1XKaqhFCinVxnWFFFFABRRRQBl6l/B+P9Ky61NS/g/H+lZdAH//W/vyt/wDj3j/3R/Kpqht/+PeP/dH8qmoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDL1L+D8f6Vl1qal/B+P9Ky6AP/1/78rf8A494/90fyqaobf/j3j/3R/KpqACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAy9S/g/H+lZdampfwfj/SsugD/9D+/K3/AOPeP/dH8qmqG34gQf7IqagAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAMvUv4Px/pWXWpqX8H4/wBKy6AP/9k='
+};
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEFAULT_VALIDITY = '07 DAYS / END OF THE MONTH WHICHEVER IS EARLIER';
+  // Eugene's defaults from the Settings tab of his Sheet. The server sends
+  // them when the password is accepted (applyDefaults); until then, these.
+  var DEFAULTS = { defaultTerms: '', defaultValidity: DEFAULT_VALIDITY, gstRate: 18 };
+
+  function applyDefaults(d) {
+    DEFAULTS.defaultTerms = (d && d.defaultTerms) || '';
+    DEFAULTS.defaultValidity = String((d && d.defaultValidity) || DEFAULT_VALIDITY).replace(/\s*[\r\n]+\s*/g, ' ');
+    // Vendor prices include GST at this rate (the server applies the same rate).
+    DEFAULTS.gstRate = d && d.gstRate !== '' && isFinite(Number(d.gstRate)) ? Number(d.gstRate) : 18;
+    document.querySelectorAll('.gst-rate-text').forEach(function (el) { el.textContent = DEFAULTS.gstRate; });
+  }
+
+  // ============================================================
+  // VendorStore — the only code that touches localStorage.
+  // Everything else reads vendor details through VendorStore.get().
+  // ============================================================
+  var VendorStore = (function () {
+    var KEY = 'tataQuote.vendor';
+    var FIELDS = ['companyName', 'contactPerson', 'mobile', 'passkey', 'email', 'address', 'gstin', 'pan',
+      'bankName', 'accHolder', 'accNo', 'ifsc', 'branch', 'upi', 'validity', 'defaultTerms'];
+    var memory = null; // fallback when the browser blocks storage
+
+    function storageWorks() {
+      try {
+        localStorage.setItem(KEY + '.probe', '1');
+        localStorage.removeItem(KEY + '.probe');
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function clean(v) {
+      var out = {};
+      FIELDS.forEach(function (f) { out[f] = String((v && v[f]) || '').trim(); });
+      out.gstin = out.gstin.toUpperCase();
+      out.pan = out.pan.toUpperCase();
+      out.ifsc = out.ifsc.toUpperCase();
+      out.passkey = out.passkey.toUpperCase();
+      out.deviceKey = String((v && v.deviceKey) || ''); // issued by the server at sign-in; not a form field
+      return out;
+    }
+
+    function errors(v) {
+      var e = {};
+      if (!v || !String(v.companyName || '').trim()) e.companyName = 'Company / firm name is required.';
+      if (!v || !String(v.contactPerson || '').trim()) e.contactPerson = 'Contact person is required.';
+      if (!v || !/^\d{10}$/.test(String(v.mobile || '').trim())) e.mobile = 'Mobile must be a 10-digit number.';
+      if (v && v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v.email).trim())) e.email = 'Enter a valid email address.';
+      return e;
+    }
+
+    /** Whatever is stored, even if incomplete (e.g. saved before passkeys existed). */
+    function raw() {
+      var v = memory;
+      try {
+        var stored = localStorage.getItem(KEY);
+        if (stored) v = JSON.parse(stored);
+      } catch (e) { /* storage blocked or corrupt: fall back to memory */ }
+      return v ? clean(v) : null;
+    }
+
+    /** The signed-in vendor: complete details, passkey and device key, or null. */
+    function get() {
+      var v = raw();
+      return v && v.passkey && v.deviceKey && !Object.keys(errors(v)).length ? v : null;
+    }
+
+    function save(v) {
+      var c = clean(v);
+      if (Object.keys(errors(c)).length || !c.passkey || !c.deviceKey) throw new Error('Vendor details are incomplete.');
+      memory = c;
+      try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* kept in memory for this visit */ }
+      rememberPasskey(c.mobile, c.passkey);
+      return c;
+    }
+
+    // Every passkey this browser has used, by mobile, so switching mobiles
+    // (or a typo in the mobile) never loses the passkey of another number.
+    var PASSKEYS = KEY + '.passkeys';
+    var memoryPasskeys = {};
+    function passkeys() {
+      try { return JSON.parse(localStorage.getItem(PASSKEYS)) || {}; } catch (e) { return memoryPasskeys; }
+    }
+    function rememberPasskey(mobile, passkey) {
+      var all = passkeys();
+      all[mobile] = passkey;
+      memoryPasskeys = all;
+      try { localStorage.setItem(PASSKEYS, JSON.stringify(all)); } catch (e) { /* memory only */ }
+    }
+    function passkeyFor(mobile) { return passkeys()[mobile] || ''; }
+
+    return {
+      get: get, raw: raw, save: save, errors: errors, fields: FIELDS, persistent: storageWorks, key: KEY,
+      rememberPasskey: rememberPasskey, passkeyFor: passkeyFor,
+    };
+  })();
+
+  // ============================================================
+  // Catalog — Eugene's product list (Products tab of his Sheet), sent by
+  // the server when the password is accepted. Category → Model → Variant
+  // lists keep the tab's row order.
+  // ============================================================
+  var Catalog = (function () {
+    var products = []; // [{category, model, variant, spec}]
+    var finishes = [];
+
+    function set(data) {
+      products = (data && data.products) || [];
+      finishes = (data && data.finishes) || [];
+    }
+    function distinct(list) {
+      return list.filter(function (v, i) { return list.indexOf(v) === i; });
+    }
+    function matching(test, key) {
+      return distinct(products.filter(test).map(function (p) { return p[key]; }));
+    }
+
+    /** The choices for one item field, given what is already chosen in the item. */
+    function choices(it, key) {
+      if (key === 'finish') return finishes;
+      if (key === 'category') return matching(function () { return true; }, 'category');
+      if (key === 'model') {
+        return it.category ? matching(function (p) { return p.category === it.category; }, 'model') : [];
+      }
+      return it.model
+        ? matching(function (p) { return p.category === it.category && p.model === it.model; }, 'variant')
+        : [];
+    }
+
+    /** The product the item's Category / Model / Variant name, or null. */
+    function find(it) {
+      return products.filter(function (p) {
+        return p.category === it.category && p.model === it.model && p.variant === it.variant;
+      })[0] || null;
+    }
+
+    return { set: set, choices: choices, find: find };
+  })();
+
+  // ============================================================
+  // Server bridge
+  // ============================================================
+  // The password typed on the password screen. Kept in memory only, so it is
+  // asked for every time the page is opened. Every call sends it first.
+  var accessPassword = '';
+
+  function server(fn) {
+    var args = [accessPassword].concat(Array.prototype.slice.call(arguments, 1));
+    return send(fn, args).catch(function (err) {
+      var msg = ((err && err.message) || String(err)).replace(/^(Exception|Error):\s*/, '');
+      var tag = /^\[(auth|access)\]\s*/.exec(msg);
+      var e = new Error(tag ? msg.slice(tag[0].length) : msg);
+      e.auth = !!tag && tag[1] === 'auth';
+      e.access = !!tag && tag[1] === 'access';
+      // Eugene changed the password (or closed the form) since this page was opened.
+      if (e.access && fn !== 'unlockAccess') lock(e.message);
+      if (e.auth && fn !== 'connectVendor') onAuthError(e.message);
+      throw e;
+    });
+  }
+
+  /**
+   * The page served by Apps Script reaches the server with google.script.run.
+   * The copy on GitHub Pages (scripts/site.mjs) sets window.API_URL and posts
+   * to the web app's doPost instead: as text/plain, so the browser sends it
+   * without a preflight, and without cookies, so the visitor's Google
+   * sign-ins can't get in the way.
+   */
+  function send(fn, args) {
+    if (window.API_URL) {
+      return fetch(window.API_URL, {
+        method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: args }),
+      }).then(function (res) {
+        return res.json().catch(function () {
+          throw new Error('The server sent an unexpected reply (HTTP ' + res.status + '). Please try again.');
+        });
+      }, function () {
+        throw new Error('Could not reach the server. Check your internet connection and try again.');
+      }).then(function (reply) {
+        if (!reply.ok) throw new Error(reply.message);
+        return reply.result;
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      runner[fn].apply(runner, args);
+    });
+  }
+
+  // ============================================================
+  // Password screen
+  // ============================================================
+  var started = false; // the app starts the first time the password is accepted
+
+  /** Hides the app behind the password screen; `message` says why, if it was already open. */
+  function lock(message) {
+    busy(false);
+    document.body.classList.add('locked');
+    $('gate').hidden = false;
+    $('gate-password').value = '';
+    $('gate-password').classList.toggle('invalid', !!message);
+    if (message) showAlert($('gate-alert'), 'danger', '⚠️ ' + esc(message), 0);
+    else $('gate-alert').innerHTML = '';
+    setTimeout(function () { $('gate-password').focus(); }, 50);
+  }
+
+  function unlock() {
+    var typed = $('gate-password').value.trim();
+    if (!typed) {
+      $('gate-password').classList.add('invalid');
+      showAlert($('gate-alert'), 'danger', '⚠️ Enter the password.', 0);
+      $('gate-password').focus();
+      return;
+    }
+    $('gate-submit').disabled = true;
+    $('gate-submit').textContent = 'Checking…';
+    accessPassword = typed;
+    server('unlockAccess').then(function (res) {
+      applyDefaults(res.defaults);
+      Catalog.set(res);
+      renderItems(); // the item dropdowns now have Eugene's latest product list
+      $('gate').hidden = true;
+      $('gate-alert').innerHTML = '';
+      $('gate-password').value = '';
+      document.body.classList.remove('locked');
+      if (!started) { started = true; start(); }
+    }).catch(function (err) {
+      $('gate-password').classList.add('invalid');
+      showAlert($('gate-alert'), 'danger', '⚠️ ' + esc(err.message), 0);
+      $('gate-password').select();
+      $('gate-password').focus();
+    }).then(function () {
+      $('gate-submit').disabled = false;
+      $('gate-submit').textContent = '🔓 Open';
+    });
+  }
+
+  // ============================================================
+  // State
+  // ============================================================
+  var items = [];          // [{category, model, variant, finish, description, width, height, qty, rate, discount}] as typed (strings)
+  var editing = null;      // {qid, version} once submitted or loaded
+  var lastSaved = null;    // snapshot that matches `editing`; used for printing
+  var dirty = false;       // form changed since the last submit / load
+  var submissionId = null; // idempotency key for the current form content; reset on every edit
+  var pendingIds = [];     // submissions whose reply never arrived — the server may have saved them
+  var myQuotes = null;     // cached list for My Quotations
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ============================================================
+  // Init
+  // ============================================================
+  function init() {
+    applyDefaults(null);
+    bindEvents();
+    resetForm();
+    lock(''); // start() runs once the password is accepted
+  }
+
+  function start() {
+    var vendor = VendorStore.get();
+    if (vendor) applyVendor(vendor);
+    else openVendorModal(true);
+    if (!VendorStore.persistent()) {
+      showAlert($('form-alert'), 'warning',
+        '⚠️ This browser is blocking storage, so your vendor details will be asked again next time. ' +
+        'Allow site data / cookies for this page to remember them.', 0);
+    }
+  }
+
+  function bindEvents() {
+    $('gate-form').addEventListener('submit', function (e) { e.preventDefault(); unlock(); });
+    $('gate-password').addEventListener('input', function () { $('gate-password').classList.remove('invalid'); });
+    $('gate-show').addEventListener('change', function () {
+      $('gate-password').type = $('gate-show').checked ? 'text' : 'password';
+    });
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.addEventListener('click', function () { showTab(t.dataset.tab); });
+    });
+    $('btn-edit-vendor').addEventListener('click', function () { openVendorModal(false); });
+    document.querySelectorAll('[data-reset]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.dataset.reset;
+        $('v-' + f).value = f === 'validity' ? DEFAULTS.defaultValidity : DEFAULTS.defaultTerms;
+      });
+    });
+    $('vendor-close').addEventListener('click', closeVendorModal);
+    $('vendor-form').addEventListener('submit', function (e) { e.preventDefault(); saveVendor(); });
+    $('passkey-done').addEventListener('click', function () { $('passkey-modal').classList.remove('open'); });
+
+    $('btn-add-item').addEventListener('click', function () {
+      items.push(blankItem());
+      touch();
+      renderItems();
+      var rows = document.querySelectorAll('#items .item-row');
+      if (rows.length) rows[rows.length - 1].querySelector('select:not([disabled]), textarea').focus();
+    });
+    $('items').addEventListener('input', function (e) {
+      var row = e.target.closest('.item-row');
+      if (!row || !e.target.dataset.k || e.target.tagName === 'SELECT') return;
+      items[Number(row.dataset.i)][e.target.dataset.k] = e.target.value;
+      e.target.classList.remove('invalid');
+      if (e.target.tagName === 'TEXTAREA') fitHeight(e.target);
+      touch();
+      updateTotals();
+    });
+    // Product dropdowns: a new Category or Model narrows the lists after it.
+    $('items').addEventListener('change', function (e) {
+      var row = e.target.closest('.item-row');
+      if (!row || e.target.tagName !== 'SELECT') return;
+      var it = items[Number(row.dataset.i)];
+      var key = e.target.dataset.k;
+      it[key] = e.target.value;
+      if (key === 'category' || key === 'model') settleProduct(it);
+      row.querySelectorAll('select').forEach(function (s) { s.classList.remove('invalid'); });
+      refreshProduct(row, it);
+      touch();
+    });
+    $('items').addEventListener('click', function (e) {
+      var del = e.target.closest('[data-del]');
+      if (!del) return;
+      items.splice(Number(del.closest('.item-row').dataset.i), 1);
+      touch();
+      renderItems();
+    });
+
+    ['cust-name', 'cust-mobile', 'cust-project', 'quot-date', 'cust-address',
+      'sales-name', 'sales-mobile', 'quot-validity', 'quot-terms', 'quot-remarks', 'overall-discount'].forEach(function (id) {
+      $(id).addEventListener('input', function () { $(id).classList.remove('invalid'); touch(); });
+    });
+    $('overall-discount').addEventListener('input', updateTotals);
+
+    $('btn-clear').addEventListener('click', function () {
+      if (!dirty && !editing) { resetForm(); return; }
+      askConfirm('Clear the form and start a new quotation? Unsubmitted changes will be lost.', 'Clear form')
+        .then(function (ok) { if (ok) resetForm(); });
+    });
+    $('btn-submit').addEventListener('click', submit);
+    $('btn-print').addEventListener('click', printCurrent);
+
+    $('btn-refresh').addEventListener('click', function () { loadMyQuotes(true); });
+    $('search').addEventListener('input', renderMyQuotes);
+    $('quote-list').addEventListener('click', onListAction);
+    $('versions-close').addEventListener('click', function () { $('versions-modal').classList.remove('open'); });
+    $('versions-body').addEventListener('click', onListAction);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      $('versions-modal').classList.remove('open');
+      if (!$('vendor-close').hidden) closeVendorModal();
+    });
+    window.addEventListener('beforeunload', function (e) {
+      if (dirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+    // Our quotation printout only applies to our own print(); browser
+    // Ctrl+P / menu Print prints the screen as usual.
+    window.addEventListener('afterprint', function () {
+      document.body.classList.remove('printing');
+      $('print-area').innerHTML = '';
+    });
+    // Vendor details changed in another tab of this browser.
+    window.addEventListener('storage', function (e) {
+      if (e.key !== VendorStore.key) return;
+      var v = VendorStore.get();
+      if (!v) { openVendorModal(true); return; }
+      applyVendor(v);
+      myQuotes = null;
+      reconcileOwner();
+    });
+  }
+
+  // ============================================================
+  // Vendor details
+  // ============================================================
+  // A vendor's own validity / T&C, or Eugene's standard text when they haven't set their own.
+  function validityOf(v) { return (v && v.validity) || DEFAULTS.defaultValidity; }
+  function termsOf(v) { return (v && v.defaultTerms) || DEFAULTS.defaultTerms; }
+
+  function applyVendor(v) {
+    $('header-vendor').textContent = v.companyName + ' · ' + v.contactPerson + ' · ' + v.mobile;
+    if (editing) return; // an open quotation keeps exactly what was saved
+    seed('sales-name', v.contactPerson);
+    seed('sales-mobile', v.mobile);
+    seed('quot-validity', validityOf(v));
+    seed('quot-terms', termsOf(v));
+  }
+
+  // The value this form last filled into each defaulted field, so a later
+  // change of vendor details (here or in another tab) updates only text the
+  // vendor hasn't touched — never their own edit or a field they cleared.
+  var seeded = {};
+  function seed(id, value) {
+    var el = $(id);
+    var untouched = seeded[id] === undefined ? el.value === '' : el.value === seeded[id];
+    if (!untouched) return;
+    el.value = value;
+    seeded[id] = value;
+  }
+
+  /** Follows a change of the vendor's own details in a field that still shows the old ones. */
+  function replaceIf(id, oldValue, newValue) {
+    var el = $(id);
+    if (el.value !== oldValue || oldValue === newValue) return;
+    el.value = newValue;
+    if (seeded[id] === oldValue) seeded[id] = newValue;
+  }
+
+  function openVendorModal(firstRun) {
+    var v = VendorStore.raw() || {};
+    VendorStore.fields.forEach(function (f) {
+      var el = $('v-' + f);
+      el.value = v[f] || '';
+      el.classList.remove('invalid');
+    });
+    $('v-validity').value = validityOf(v);
+    $('v-defaultTerms').value = termsOf(v);
+    $('vendor-alert').innerHTML = '';
+    $('vendor-close').hidden = firstRun;
+    $('vendor-intro').textContent = firstRun
+      ? (v.mobile
+        ? 'Passkeys now keep each vendor\'s quotations private. If you already have a passkey, enter it. Otherwise leave it empty and save, and one will be created for you.'
+        : 'Welcome! Enter your business details once. They are saved on this device and used on every quotation you submit and print.')
+      : 'These details appear on your quotations. On another phone or computer, use the same mobile number and passkey to see your quotations.';
+    $('v-passkey-hint').textContent = v.passkey
+      ? 'You need this passkey with your mobile number on other devices.'
+      : 'New here? Leave it empty to get one, or type your own (6–20 letters or numbers). ' +
+        'TATA Pravesh can see your passkey, so don\'t use a password you use anywhere else.';
+    $('vendor-modal').classList.add('open');
+    setTimeout(function () { $('v-companyName').focus(); }, 50);
+  }
+
+  function closeVendorModal() {
+    if (!VendorStore.get()) return; // first run: cannot be dismissed
+    $('vendor-modal').classList.remove('open');
+  }
+
+  function saveVendor() {
+    var v = {};
+    VendorStore.fields.forEach(function (f) { v[f] = $('v-' + f).value; });
+    var errs = VendorStore.errors(v);
+    VendorStore.fields.forEach(function (f) { $('v-' + f).classList.toggle('invalid', !!errs[f]); });
+    var keys = Object.keys(errs);
+    if (keys.length) {
+      showAlert($('vendor-alert'), 'danger', '⚠️ ' + esc(errs[keys[0]]), 0);
+      $('v-' + keys[0]).focus();
+      return;
+    }
+    // Text left as Eugene's standard is stored as "use the standard", so the
+    // vendor keeps following it if Eugene later updates it in his Sheet.
+    if (v.validity.trim() === DEFAULTS.defaultValidity.trim()) v.validity = '';
+    if (v.defaultTerms.trim() === DEFAULTS.defaultTerms.trim()) v.defaultTerms = '';
+    var before = VendorStore.get();
+    var stored = VendorStore.raw();
+    var mobile = v.mobile.trim();
+    var switching = !!(stored && stored.mobile && stored.mobile !== mobile);
+    var typed = v.passkey.trim();
+    // A passkey still showing from the previous mobile isn't meant for this one.
+    if (switching && typed.toUpperCase() === stored.passkey) typed = '';
+    var known = VendorStore.passkeyFor(mobile); // used on this browser before
+    var token = stored && stored.mobile === mobile ? stored.deviceKey : '';
+
+    var go = switching
+      ? askConfirm('Switch this browser to mobile ' + mobile + '? If it isn\'t registered yet, a new vendor account will be created for it. ' +
+          'The passkey for ' + stored.mobile + ' stays saved on this device.', 'Switch')
+      : Promise.resolve(true);
+    $('vendor-save').disabled = true;
+    $('vendor-save').textContent = 'Checking…';
+    go.then(function (ok) {
+      if (!ok) return null;
+      return connect(mobile, typed, known, token, v.companyName);
+    }).then(function (res) {
+      if (!res) return;
+      v.passkey = res.passkey;
+      v.deviceKey = res.token;
+      finishSaveVendor(v, before);
+      if (res.created && res.generated) showNewPasskey(res.passkey);
+      else if (res.created) showAlert($('form-alert'), 'success', '✅ Registered with your passkey. TATA Pravesh can see it in their records.', 0);
+    }).catch(function (err) {
+      if (err.access) return; // the password screen is showing; the vendor saves again afterwards
+      $('v-passkey').classList.add('invalid');
+      showAlert($('vendor-alert'), 'danger', '⚠️ ' + esc(err.message), 0);
+      $('v-passkey').focus();
+    }).then(function () {
+      $('vendor-save').disabled = false;
+      $('vendor-save').textContent = '💾 Save details';
+    });
+  }
+
+  /**
+   * Signs this browser in for `mobile`, registering it if needed:
+   *   - a typed passkey: sign in; if the mobile is new, confirm, then register with it
+   *   - no passkey typed: use the one this browser knows for the mobile, or
+   *     generate one. It is remembered before the call, so if the reply is
+   *     lost a retry signs in with it instead of failing.
+   * Resolves to {passkey, token, created, generated}.
+   */
+  function connect(mobile, typed, known, token, name) {
+    if (typed) {
+      return server('connectVendor', mobile, typed, name, { token: token }).then(function (res) {
+        if (!res.unregistered) return res;
+        return askConfirm('Mobile ' + mobile + ' isn\'t registered yet. Register it with the passkey you entered?', 'Register')
+          .then(function (ok) {
+            if (!ok) throw new Error('Not registered. Check the mobile number, or confirm to register it.');
+            return server('connectVendor', mobile, typed, name, { register: true });
+          });
+      });
+    }
+    var passkey = known || newPasskey();
+    VendorStore.rememberPasskey(mobile, passkey);
+    return server('connectVendor', mobile, passkey, name, { token: token, register: true, generated: true })
+      .then(function (res) { res.generated = true; return res; });
+  }
+
+  /** XXXX-XXXX from 32 unambiguous letters and digits (no 0/O, 1/I). */
+  function newPasskey() {
+    var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    var key = Array.prototype.map.call(bytes, function (b) { return alphabet.charAt(b % 32); }).join('');
+    return key.slice(0, 4) + '-' + key.slice(4);
+  }
+
+  function finishSaveVendor(v, before) {
+    var saved = VendorStore.save(v);
+    // The executive follows the vendor's own contact details where it still shows them;
+    // applyVendor refreshes the untouched defaults of a new form.
+    if (before) {
+      replaceIf('sales-name', before.contactPerson, saved.contactPerson);
+      replaceIf('sales-mobile', before.mobile, saved.mobile);
+    }
+    applyVendor(saved);
+    $('vendor-modal').classList.remove('open');
+    // New details mean new content: never let a retry return an earlier save made with the old details.
+    if (JSON.stringify(before) !== JSON.stringify(saved)) submissionId = null;
+    if (before && before.mobile !== saved.mobile) {
+      myQuotes = null;
+      pendingIds = []; // attempts made under the old mobile can't be built on
+      if (!reconcileOwner()) {
+        showAlert($('form-alert'), 'info', 'Vendor mobile changed — My Quotations now shows quotations for ' + esc(saved.mobile) + '.', 0);
+      }
+      if ($('my-quotes').classList.contains('active')) loadMyQuotes(true);
+    } else if (editing && quoteFields(before) !== quoteFields(saved)) {
+      touch();
+      showAlert($('form-alert'), 'info', 'Vendor details saved. Submit a revision so the printout uses the new details.', 0);
+    } else {
+      showAlert($('form-alert'), 'success', '✅ Vendor details saved.');
+    }
+  }
+
+  /** The vendor details sent with a quotation: everything except the passkey. */
+  function vendorForQuote(v) {
+    if (!v) return v;
+    var c = Object.assign({}, v);
+    delete c.passkey;
+    delete c.deviceKey;
+    return c;
+  }
+
+  /** Vendor details as they appear on a quotation (default validity and T&C only seed new forms). */
+  function quoteFields(v) {
+    var c = Object.assign({}, v);
+    delete c.validity;
+    delete c.defaultTerms;
+    delete c.passkey;
+    delete c.deviceKey;
+    return JSON.stringify(c);
+  }
+
+  /**
+   * The open quotation belongs to the mobile it was created under. If the
+   * vendor mobile has changed (here or in another tab), it can no longer be
+   * revised, so keep the content and turn it into a new quotation.
+   * @return {boolean} whether the form was converted
+   */
+  /** The server rejected the passkey (reset by Eugene, access turned off, …): ask for it again. */
+  function onAuthError(message) {
+    busy(false);
+    openVendorModal(!VendorStore.get());
+    showAlert($('vendor-alert'), 'danger', '⚠️ ' + esc(message), 0);
+    $('v-passkey').classList.add('invalid');
+    setTimeout(function () { $('v-passkey').focus(); }, 60);
+  }
+
+  /** Shown once, right after sign-up. */
+  function showNewPasskey(passkey) {
+    $('passkey-value').textContent = passkey;
+    $('passkey-modal').classList.add('open');
+    setTimeout(function () { $('passkey-done').focus(); }, 50);
+  }
+
+  function reconcileOwner() {
+    var v = VendorStore.get();
+    if (!editing || !v || editing.mobile === v.mobile) return false;
+    editing = null;
+    lastSaved = null;
+    pendingIds = [];
+    touch();
+    renderEditState();
+    showAlert($('form-alert'), 'info', 'Vendor mobile changed to ' + esc(v.mobile) +
+      '. The open quotation belonged to the old number, so this form will be submitted as a new quotation.', 0);
+    return true;
+  }
+
+  function requireVendor() {
+    var v = VendorStore.get();
+    if (!v) openVendorModal(true);
+    return v;
+  }
+
+  // ============================================================
+  // Form
+  // ============================================================
+  // [key, label] of the product dropdowns of an item, in order.
+  var PRODUCT_FIELDS = [['category', 'Category'], ['model', 'Model'], ['variant', 'Variant'], ['finish', 'Finish']];
+
+  function blankItem() {
+    return { category: '', model: '', variant: '', finish: '', description: '', width: '', height: '', qty: '1', rate: '', discount: '' };
+  }
+
+  function resetForm() {
+    items = [blankItem()];
+    editing = null;
+    lastSaved = null;
+    submissionId = null;
+    pendingIds = [];
+    seeded = {};
+    ['cust-name', 'cust-mobile', 'cust-project', 'cust-address', 'sales-name', 'sales-mobile', 'quot-validity', 'quot-terms',
+      'quot-remarks', 'overall-discount']
+      .forEach(function (id) { $(id).value = ''; $(id).classList.remove('invalid'); });
+    $('quot-date').value = todayStr();
+    $('form-alert').innerHTML = '';
+    var v = VendorStore.get();
+    if (v) applyVendor(v);
+    renderItems();
+    dirty = false;
+    renderEditState();
+  }
+
+  function fillForm(s) {
+    seeded = {}; // everything shown now comes from the saved quotation
+    $('cust-name').value = s.customer.name || '';
+    $('cust-mobile').value = s.customer.mobile || '';
+    $('cust-project').value = s.customer.project || '';
+    $('cust-address').value = s.customer.address || '';
+    $('quot-date').value = s.quotDate || todayStr();
+    $('quot-validity').value = s.validity || '';
+    $('sales-name').value = s.salesperson || '';
+    $('sales-mobile').value = s.salespersonMobile || '';
+    $('quot-terms').value = s.terms || '';
+    $('quot-remarks').value = s.remarks || '';
+    $('overall-discount').value = s.overallDiscount ? str(s.overallDiscount) : '';
+    items = (s.items || []).map(function (it) {
+      return {
+        category: it.category || '', model: it.model || '', variant: it.variant || '', finish: it.finish || '',
+        description: it.description || '',
+        width: str(it.width), height: str(it.height),
+        qty: str(it.qty), rate: str(it.rate), discount: it.discount ? str(it.discount) : '',
+      };
+    });
+    document.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
+    renderItems();
+  }
+
+  /** Any change to the form: it now needs submitting, under a fresh submission ID. */
+  function touch() {
+    submissionId = null;
+    if (dirty) return;
+    dirty = true;
+    renderEditState();
+  }
+
+  function renderEditState() {
+    $('form-title').textContent = editing ? 'Edit Quotation' : 'Create New Quotation';
+    $('btn-submit').innerHTML = editing ? '📤 Submit revision' : '📤 Submit';
+    $('edit-banner').hidden = !editing;
+    if (!editing) return;
+    $('edit-qid').textContent = editing.qid;
+    $('edit-version').textContent = 'version ' + editing.version + ' saved';
+    $('edit-hint').textContent = dirty
+      ? 'Unsubmitted changes — submit to save them as version ' + (editing.version + 1) + '.'
+      : 'Up to date. Any changes you submit become version ' + (editing.version + 1) + '.';
+  }
+
+  function renderItems() {
+    var box = $('items');
+    if (!items.length) {
+      box.innerHTML = '<div class="items-empty">No items yet. Click “Add Item”.</div>';
+      updateTotals();
+      return;
+    }
+    box.innerHTML = items.map(function (it, i) {
+      return '<div class="item-row" data-i="' + i + '">' +
+        '<div class="num">' + (i + 1) + '</div>' +
+        '<div class="item-body">' +
+          '<div class="item-product">' +
+            PRODUCT_FIELDS.map(function (f) {
+              return '<div class="f"><span class="lbl">' + f[1] + '</span>' +
+                '<select data-k="' + f[0] + '" aria-label="Item ' + (i + 1) + ' ' + f[1].toLowerCase() + '"' +
+                (choiceDisabled(it, f[0]) ? ' disabled' : '') + '>' + optionsHtml(it, f[0]) + '</select></div>';
+            }).join('') +
+          '</div>' +
+          '<div class="item-spec" data-spec>' + esc(specOf(it)) + '</div>' +
+          '<div class="item-details">' +
+            '<div class="f f-desc"><span class="lbl">Description</span>' +
+              '<textarea data-k="description" rows="1" maxlength="500" placeholder="Extra details, or item name">' + esc(it.description) + '</textarea></div>' +
+            numField('width', 'Width (mm)', it.width) +
+            numField('height', 'Height (mm)', it.height) +
+            numField('qty', 'Qty *', it.qty) +
+            numField('rate', 'Rate / Unit (₹) *', it.rate) +
+            numField('discount', 'Discount / Unit (₹)', it.discount) +
+            '<div class="f f-calc"><span class="lbl">Basic Rate (₹)</span><div class="calc" data-basic>—</div></div>' +
+            '<div class="f f-calc"><span class="lbl">Tax (₹)</span><div class="calc" data-tax>—</div></div>' +
+            '<div class="f f-calc"><span class="lbl">Amount (₹)</span><div class="amount" data-amount>₹ 0.00</div></div>' +
+          '</div>' +
+        '</div>' +
+        '<button class="icon-btn del" data-del type="button" title="Remove item" aria-label="Remove item ' + (i + 1) + '">✕</button>' +
+        '</div>';
+    }).join('');
+    box.querySelectorAll('textarea').forEach(fitHeight);
+    updateTotals();
+  }
+
+  /**
+   * The options of one product dropdown. A saved value that is no longer in
+   * Eugene's list (he renamed or removed it) stays visible, marked, so the
+   * vendor can see what to choose again.
+   */
+  function optionsHtml(it, key) {
+    var list = Catalog.choices(it, key), value = it[key];
+    return '<option value="">Select…</option>' +
+      (value && list.indexOf(value) === -1
+        ? '<option value="' + esc(value) + '" selected>' + esc(value) + ' (not in list)</option>' : '') +
+      list.map(function (o) {
+        return '<option value="' + esc(o) + '"' + (o === value ? ' selected' : '') + '>' + esc(o) + '</option>';
+      }).join('');
+  }
+
+  function choiceDisabled(it, key) {
+    return !it[key] && !Catalog.choices(it, key).length;
+  }
+
+  /** After a new Category or Model: clear choices that no longer fit, and pick the only one left. */
+  function settleProduct(it) {
+    ['model', 'variant'].forEach(function (key) {
+      var list = Catalog.choices(it, key);
+      if (list.indexOf(it[key]) === -1) it[key] = list.length === 1 ? list[0] : '';
+    });
+  }
+
+  /** Redraws an item's product dropdowns and specification in place (keeps focus on the dropdown used). */
+  function refreshProduct(row, it) {
+    PRODUCT_FIELDS.forEach(function (f) {
+      var sel = row.querySelector('select[data-k="' + f[0] + '"]');
+      sel.innerHTML = optionsHtml(it, f[0]);
+      sel.disabled = choiceDisabled(it, f[0]);
+    });
+    row.querySelector('[data-spec]').textContent = specOf(it);
+  }
+
+  /** The specification of the item's product, as shown on the form. */
+  function specOf(it) {
+    var p = Catalog.find(it);
+    return p ? specText(p.spec) : '';
+  }
+
+  /** "| Zero Welding | PUF Prefilled Frame|" → "Zero Welding | PUF Prefilled Frame" */
+  function specText(spec) {
+    return String(spec || '').split('|')
+      .map(function (s) { return s.replace(/\s+/g, ' ').trim(); })
+      .filter(Boolean).join(' | ');
+  }
+
+  /** Grows an item description box to fit its text. */
+  function fitHeight(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.max(el.scrollHeight + 2, 38) + 'px';
+  }
+
+  // Plain text inputs (not type=number): a number input silently reports ""
+  // for text like "1,200", which would drop the value without any warning.
+  function numField(key, label, value) {
+    return '<div class="f"><span class="lbl">' + label + '</span>' +
+      '<input type="text" inputmode="decimal" autocomplete="off" data-k="' + key + '" value="' + esc(value) + '"></div>';
+  }
+
+  /** Normalises a typed amount: removes spaces and digit-grouping commas ("1,50,000" → "150000"). */
+  function cleanNum(s) {
+    return String(s == null ? '' : s).replace(/[\s,]/g, '');
+  }
+
+  /**
+   * Parses a non-negative decimal; NaN for anything else (including "1e3" or "-5").
+   * Commas are accepted only as digit grouping — Indian "1,50,000" or Western
+   * "150,000" — so a comma used as a decimal point ("12,5") is rejected rather
+   * than misread as 125.
+   */
+  function num(s) {
+    var t = String(s == null ? '' : s).replace(/\s/g, '');
+    if (t.indexOf(',') !== -1 && !/^\d{1,3}(,\d{2,3})*,\d{3}(\.\d*)?$/.test(t)) return NaN;
+    var c = cleanNum(t);
+    return /^(\d+\.?\d*|\.\d+)$/.test(c) ? Number(c) : NaN;
+  }
+
+  /** Like num(), but a blank box counts as 0 (for the optional discount). */
+  function optNum(s) {
+    return cleanNum(s) === '' ? 0 : num(s);
+  }
+
+  /**
+   * Prices include GST: the unit price after its discount splits into
+   * basic rate + tax. Same arithmetic as normalizeQuotation_ on the server.
+   * Returns null while the row's numbers are incomplete or invalid.
+   */
+  function lineCalc(it) {
+    var qty = num(it.qty), rate = num(it.rate), disc = optNum(it.discount);
+    if (!isFinite(qty) || !isFinite(rate) || !isFinite(disc)) return null;
+    var net = Math.max(rate - disc, 0);
+    var basic = round2(net / gstFactor());
+    return { basicRate: basic, tax: round2(net - basic), amount: round2(net * qty) };
+  }
+
+  function gstFactor() { return 1 + DEFAULTS.gstRate / 100; }
+
+  /** Subtotal, ₹ discount on it, and the grand total split into basic amount + GST. */
+  function totals() {
+    var subtotal = round2(items.reduce(function (s, it) { var c = lineCalc(it); return s + (c ? c.amount : 0); }, 0));
+    var discount = optNum($('overall-discount').value);
+    if (!isFinite(discount)) discount = 0;
+    var grand = round2(Math.max(subtotal - discount, 0));
+    var basic = round2(grand / gstFactor());
+    return { subtotal: subtotal, discount: discount, grand: grand, basic: basic, gst: round2(grand - basic) };
+  }
+
+  function updateTotals() {
+    var rows = document.querySelectorAll('#items .item-row');
+    items.forEach(function (it, i) {
+      if (!rows[i]) return;
+      var c = lineCalc(it);
+      rows[i].querySelector('[data-basic]').textContent = c ? '₹ ' + fmtINR(c.basicRate) : '—';
+      rows[i].querySelector('[data-tax]').textContent = c ? '₹ ' + fmtINR(c.tax) : '—';
+      rows[i].querySelector('[data-amount]').textContent = '₹ ' + fmtINR(c ? c.amount : 0);
+    });
+    var t = totals();
+    $('sum-subtotal').textContent = '₹ ' + fmtINR(t.subtotal);
+    $('sum-basic').textContent = '₹ ' + fmtINR(t.basic);
+    $('sum-gst').textContent = '₹ ' + fmtINR(t.gst);
+    $('sum-grand').textContent = '₹ ' + fmtINR(t.grand);
+  }
+
+  /** Reads the form; returns {payload, errors: [{el, msg}]}. Mirrors the server's checks. */
+  function collect() {
+    var errors = [];
+    function need(id, msg, test) {
+      var el = $(id), ok = test ? test(el.value.trim()) : !!el.value.trim();
+      el.classList.toggle('invalid', !ok);
+      if (!ok) errors.push({ el: el, msg: msg });
+    }
+    var tenDigits = function (s) { return /^\d{10}$/.test(s); };
+    need('cust-name', 'Customer name is required.');
+    need('cust-mobile', 'Customer mobile must be a 10-digit number.', tenDigits);
+    need('quot-date', 'Quotation date is required.');
+    need('sales-mobile', 'Executive mobile must be a 10-digit number.', function (s) { return !s || tenDigits(s); });
+
+    var filled = items.filter(function (it) {
+      return [it.category, it.model, it.variant, it.finish, it.description, it.width, it.height, it.rate, it.discount]
+        .some(function (v) { return String(v).trim(); });
+    });
+    // Drop untouched rows, but always leave at least one row to type into.
+    if (filled.length && filled.length !== items.length) { items = filled; renderItems(); }
+    if (!items.length) { items = [blankItem()]; renderItems(); }
+
+    var rows = document.querySelectorAll('#items .item-row');
+    items.forEach(function (it, i) {
+      function bad(key, msg) {
+        var el = rows[i].querySelector('[data-k="' + key + '"]');
+        el.classList.add('invalid');
+        errors.push({ el: el, msg: 'Item ' + (i + 1) + ': ' + msg });
+      }
+      var qty = num(it.qty), rate = num(it.rate), disc = optNum(it.discount);
+      var w = num(it.width), h = num(it.height);
+      if (it.category || it.model || it.variant) {
+        // The first product dropdown that is empty, or no longer in Eugene's list.
+        ['category', 'model', 'variant'].some(function (key) {
+          if (!it[key]) bad(key, 'choose a ' + key + '.');
+          else if (Catalog.choices(it, key).indexOf(it[key]) === -1) {
+            bad(key, '“' + it[key] + '” is no longer in the product list. Please choose again.');
+          } else return false;
+          return true;
+        });
+        if (!it.finish) bad('finish', 'choose a finish.');
+      } else if (!it.description.trim()) {
+        bad(Catalog.choices(it, 'category').length ? 'category' : 'description', 'choose a product, or enter a description.');
+      }
+      if (cleanNum(it.width) !== '' && !(w > 0 && w <= 100000)) bad('width', 'width must be a number of mm, e.g. 900.');
+      if (cleanNum(it.height) !== '' && !(h > 0 && h <= 100000)) bad('height', 'height must be a number of mm, e.g. 2100.');
+      if (!(qty > 0 && qty <= 100000)) bad('qty', 'quantity must be a number more than 0.');
+      if (!(rate >= 0 && rate <= 1000000000)) bad('rate', 'rate must be a number, e.g. 15000.');
+      if (!(disc >= 0)) bad('discount', 'discount must be a number, e.g. 500.');
+      else if (disc > rate) bad('discount', 'discount cannot be more than the rate.');
+    });
+
+    // Validated after the items so the subtotal it is checked against is final.
+    var t = totals();
+    need('overall-discount', 'Discount must be an amount in ₹ (e.g. 1000) and not more than the subtotal.', function (s) {
+      var d = optNum(s);
+      return d >= 0 && d <= t.subtotal;
+    });
+
+    var payload = {
+      qid: editing ? editing.qid : '',
+      baseVersion: editing ? editing.version : 0,
+      vendor: vendorForQuote(VendorStore.get()),
+      deviceKey: VendorStore.get() ? VendorStore.get().deviceKey : '',
+      customer: {
+        name: $('cust-name').value.trim(),
+        mobile: $('cust-mobile').value.trim(),
+        project: $('cust-project').value.trim(),
+        address: $('cust-address').value.trim(),
+      },
+      quotDate: $('quot-date').value,
+      validity: $('quot-validity').value.trim(),
+      salesperson: $('sales-name').value.trim(),
+      salespersonMobile: $('sales-mobile').value.trim(),
+      terms: $('quot-terms').value.trim(),
+      remarks: $('quot-remarks').value.trim(),
+      overallDiscount: cleanNum($('overall-discount').value),
+      items: items.map(function (it) {
+        return {
+          category: it.category, model: it.model, variant: it.variant, finish: it.finish,
+          description: it.description.trim(), width: cleanNum(it.width), height: cleanNum(it.height),
+          qty: cleanNum(it.qty), rate: cleanNum(it.rate), discount: cleanNum(it.discount),
+        };
+      }),
+    };
+    return { payload: payload, errors: errors };
+  }
+
+  function submit() {
+    if (!requireVendor()) return;
+    if (reconcileOwner()) return; // vendor mobile changed in another tab; let the vendor see the notice first
+    var result = collect();
+    if (result.errors.length) {
+      showAlert($('form-alert'), 'danger', '⚠️ ' + esc(result.errors[0].msg) +
+        (result.errors.length > 1 ? ' (and ' + (result.errors.length - 1) + ' more)' : ''), 0);
+      result.errors[0].el.focus();
+      return;
+    }
+    // Same content → same ID, so retrying after a lost response can't save twice.
+    if (!submissionId) submissionId = newId();
+    var sentId = submissionId;
+    result.payload.submissionId = sentId;
+    // If an earlier attempt's reply was lost, the server may have saved it;
+    // these IDs let it build on that save instead of starting a duplicate.
+    result.payload.pendingSubmissionIds = pendingIds.slice();
+    busy(true, editing ? 'Submitting revision…' : 'Submitting…');
+    server('submitQuotation', result.payload).then(function (res) {
+      editing = { qid: res.qid, version: res.version, mobile: result.payload.vendor.mobile };
+      lastSaved = res.snapshot;
+      dirty = false;
+      pendingIds = [];
+      myQuotes = null;
+      renderEditState();
+      showAlert($('form-alert'), 'success', '✅ Submitted! Quotation <strong>' + esc(res.qid) + '</strong> — version ' +
+        res.version + ' is saved. You can print it now.', 0);
+      window.scrollTo(0, 0);
+    }).catch(function (err) {
+      if (pendingIds.indexOf(sentId) === -1) pendingIds = pendingIds.concat(sentId).slice(-10);
+      showAlert($('form-alert'), 'danger', '⚠️ Could not submit: ' + esc(err.message), 0);
+    }).then(function () { busy(false); });
+  }
+
+  // ============================================================
+  // My Quotations
+  // ============================================================
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(function (s) { s.classList.toggle('active', s.id === id); });
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === id); });
+    if (id === 'my-quotes') loadMyQuotes(false);
+  }
+
+  function loadMyQuotes(force) {
+    var v = requireVendor();
+    if (!v) return;
+    if (myQuotes && !force) { renderMyQuotes(); return; }
+    $('quote-list').innerHTML = '<div class="empty-state">Loading your quotations…</div>';
+    $('list-alert').innerHTML = '';
+    server('listMyQuotations', v.mobile, v.deviceKey).then(function (list) {
+      myQuotes = list;
+      renderMyQuotes();
+    }).catch(function (err) {
+      $('quote-list').innerHTML = '';
+      showAlert($('list-alert'), 'danger', '⚠️ Could not load quotations: ' + esc(err.message), 0);
+    });
+  }
+
+  function renderMyQuotes() {
+    if (!myQuotes) return;
+    var q = $('search').value.trim().toLowerCase();
+    var list = myQuotes.filter(function (r) {
+      return !q || [r.qid, r.customerName, r.customerMobile, r.project].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+    if (!list.length) {
+      $('quote-list').innerHTML = '<div class="empty-state">' +
+        (myQuotes.length ? 'No quotations match your search.' : 'No quotations yet. Submitted quotations will appear here.') + '</div>';
+      return;
+    }
+    $('quote-list').innerHTML = list.map(function (r) {
+      return '<div class="quot-item">' +
+        '<div><div class="quot-title">' + esc(r.qid) + ' <span class="badge badge-version">v' + r.version + '</span></div>' +
+        '<div class="quot-meta"><strong>' + esc(r.customerName) + '</strong> · ' + esc(r.customerMobile) +
+          (r.project ? ' · ' + esc(r.project) : '') + '</div>' +
+        '<div class="quot-meta">Updated ' + esc(fmtDateTime(r.lastUpdated)) + ' · ' + r.itemCount + ' item(s) · ₹ ' + fmtINR(r.grandTotal) + '</div></div>' +
+        '<div class="quot-actions">' +
+          '<button class="btn btn-primary btn-sm" type="button" data-act="edit" data-qid="' + esc(r.qid) + '">✏️ Open &amp; edit</button>' +
+          '<button class="btn btn-success btn-sm" type="button" data-act="print" data-qid="' + esc(r.qid) + '">🖨️ Print</button>' +
+          '<button class="btn btn-outline btn-sm" type="button" data-act="versions" data-qid="' + esc(r.qid) + '">📜 Versions</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function onListAction(e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var qid = btn.dataset.qid, version = btn.dataset.version ? Number(btn.dataset.version) : undefined;
+    if (btn.dataset.act === 'edit') openForEdit(qid, version);
+    if (btn.dataset.act === 'print') printSaved(qid, version);
+    if (btn.dataset.act === 'versions') showVersions(qid);
+  }
+
+  function fetchQuotation(qid, version) {
+    var v = requireVendor();
+    if (!v) return Promise.reject(new Error('Vendor details are missing.'));
+    busy(true, 'Loading ' + qid + '…');
+    return server('getQuotation', qid, v.mobile, v.deviceKey, version || null)
+      .then(function (s) { busy(false); return s; },
+            function (err) { busy(false); throw err; });
+  }
+
+  function openForEdit(qid, version) {
+    var go = dirty
+      ? askConfirm('You have unsubmitted changes in the form. Discard them and open ' + qid + '?', 'Discard & open')
+      : Promise.resolve(true);
+    go.then(function (ok) {
+      if (!ok) return;
+      fetchQuotation(qid, version).then(function (s) {
+        fillForm(s);
+        // Revising from an older version still continues the same quotation,
+        // building on the latest version (the server reports which that is).
+        var isLatest = s.version === s.latestVersion;
+        editing = { qid: s.qid, version: s.latestVersion, mobile: s.vendor.mobile };
+        lastSaved = isLatest ? s : null;
+        dirty = !isLatest;
+        submissionId = null;
+        pendingIds = [];
+        renderEditState();
+        $('versions-modal').classList.remove('open');
+        showTab('new-quote');
+        showAlert($('form-alert'), 'info', 'Opened <strong>' + esc(s.qid) + '</strong>' +
+          (version ? ' (from version ' + s.version + ')' : '') + '. Make your changes and click “Submit revision”.');
+        window.scrollTo(0, 0);
+      }).catch(listError);
+    });
+  }
+
+  /** Shows a My Quotations error where the vendor is looking: in the Versions dialog if it is open. */
+  function listError(err) {
+    var html = '⚠️ ' + esc(err.message);
+    if ($('versions-modal').classList.contains('open')) {
+      var box = $('versions-body').querySelector('.versions-alert');
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'versions-alert';
+        $('versions-body').prepend(box);
+      }
+      showAlert(box, 'danger', html, 0);
+    } else {
+      showAlert($('list-alert'), 'danger', html, 0);
+    }
+  }
+
+  function showVersions(qid) {
+    var v = requireVendor();
+    if (!v) return;
+    $('versions-title').textContent = '📜 Version History — ' + qid;
+    $('versions-body').innerHTML = '<p class="muted-note">Loading…</p>';
+    $('versions-modal').classList.add('open');
+    server('getVersions', qid, v.mobile, v.deviceKey).then(function (versions) {
+      $('versions-body').innerHTML = versions.map(function (ver) {
+        return '<div class="quot-item" style="margin-bottom:8px;">' +
+          '<div><strong>Version ' + ver.version + '</strong>' +
+          '<div class="quot-meta">' + esc(fmtDateTime(ver.submittedAt)) + ' · ₹ ' + fmtINR(ver.grandTotal) + '</div></div>' +
+          '<div class="quot-actions">' +
+            '<button class="btn btn-success btn-sm" type="button" data-act="print" data-qid="' + esc(qid) + '" data-version="' + ver.version + '">🖨️ Print</button>' +
+            '<button class="btn btn-outline btn-sm" type="button" data-act="edit" data-qid="' + esc(qid) + '" data-version="' + ver.version + '">✏️ Revise from this</button>' +
+          '</div></div>';
+      }).join('') || '<p class="muted-note">No versions recorded.</p>';
+    }).catch(function (err) {
+      $('versions-body').innerHTML = '<div class="alert alert-danger">' + esc(err.message) + '</div>';
+    });
+  }
+
+  // ============================================================
+  // Print / PDF
+  // ============================================================
+  function printCurrent() {
+    if (!lastSaved || dirty) {
+      showAlert($('form-alert'), 'warning', editing
+        ? '⚠️ You have unsubmitted changes. Submit the revision first so the printout matches what Eugene has.'
+        : '⚠️ Submit the quotation first — the printout carries the Quotation ID from Eugene’s sheet.', 0);
+      return;
+    }
+    printSnapshot(lastSaved);
+  }
+
+  function printSaved(qid, version) {
+    fetchQuotation(qid, version).then(printSnapshot).catch(listError);
+  }
+
+  function printSnapshot(s) {
+    $('print-area').innerHTML = printHtml(s);
+    document.body.classList.add('printing');
+    // Wait for the letterhead logos so the PDF never captures empty boxes.
+    var pending = Array.prototype.filter.call(document.querySelectorAll('#print-area img'), function (img) {
+      return !(img.complete && img.naturalWidth > 0);
+    }).map(function (img) {
+      return new Promise(function (res) { img.onload = img.onerror = res; });
+    });
+    Promise.race([Promise.all(pending), new Promise(function (res) { setTimeout(res, 5000); })]).then(function () {
+      setTimeout(function () {
+        try { window.print(); } catch (e) {
+          showAlert($('form-alert'), 'danger', '⚠️ Printing is blocked in this browser. Try Chrome, or use the browser menu → Print.', 0);
+        }
+      }, 100);
+    });
+  }
+
+  function printHtml(s) {
+    var v = s.vendor || {}, c = s.customer || {};
+    var hasDiscount = (s.items || []).some(function (it) { return Number(it.discount) > 0; });
+    // Quotations saved before prices included GST (no pricesIncludeGst flag) print in their original layout.
+    var incl = !!s.pricesIncludeGst;
+    var cell = 'padding:8px 10px;border:1px solid #ccc;';
+    var head = 'padding:10px;border:1px solid #1a3a5c;';
+    function money(n) { return '<td style="' + cell + 'text-align:right;white-space:nowrap;">₹ ' + fmtINR(n) + '</td>'; }
+    // Print-only summary: Basic Amount + GST of the total before the ₹ discount
+    // (from the per-unit basic rates), then the discount, then the grand total.
+    var basicTotal = round2((s.items || []).reduce(function (t, it) { return t + Number(it.basicRate || 0) * Number(it.qty || 0); }, 0));
+    var gstTotal = round2(Number(s.subtotal) - basicTotal);
+    var rows = (s.items || []).map(function (it, i) {
+      var size = it.width !== '' && it.height !== '' ? it.width + ' × ' + it.height + ' mm'
+        : it.width !== '' ? 'W ' + it.width + ' mm' : it.height !== '' ? 'H ' + it.height + ' mm' : '—';
+      return '<tr>' +
+        '<td style="' + cell + 'text-align:center;">' + (i + 1) + '</td>' +
+        '<td style="' + cell + '">' + printDescription(it) + '</td>' +
+        '<td style="' + cell + 'text-align:center;font-size:12px;white-space:nowrap;">' + esc(size) + '</td>' +
+        '<td style="' + cell + 'text-align:center;">' + esc(it.qty) + '</td>' +
+        (incl
+          ? money(it.basicRate) + money(it.taxPerUnit) + money(Number(it.rate) - Number(it.discount || 0))
+          : money(it.rate) +
+            (hasDiscount ? '<td style="' + cell + 'text-align:right;white-space:nowrap;">' + (Number(it.discount) > 0 ? '₹ ' + fmtINR(it.discount) : '—') + '</td>' : '')) +
+        '<td style="' + cell + 'text-align:right;font-weight:700;white-space:nowrap;">₹ ' + fmtINR(it.lineTotal) + '</td>' +
+        '</tr>';
+    }).join('');
+    var maskedMobile = '••••••' + String(c.mobile || '').slice(-4);
+    var bank = v.bankName
+      ? '<div style="background:#fdf3e3;border:1px solid #e0c070;border-radius:8px;padding:14px;">' +
+          '<div style="font-size:11px;font-weight:700;color:#c8860a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Payment / Banking Details</div>' +
+          '<div style="font-size:12px;line-height:1.9;">' +
+            '<strong>Bank:</strong> ' + esc(v.bankName) + '<br>' +
+            (v.accHolder ? '<strong>A/C Name:</strong> ' + esc(v.accHolder) + '<br>' : '') +
+            (v.accNo ? '<strong>A/C No:</strong> ' + esc(v.accNo) + '<br>' : '') +
+            (v.ifsc ? '<strong>IFSC:</strong> ' + esc(v.ifsc) + (v.branch ? ' | ' + esc(v.branch) : '') : (v.branch ? '<strong>Branch:</strong> ' + esc(v.branch) : '')) +
+            (v.upi ? '<br><strong>UPI:</strong> ' + esc(v.upi) : '') +
+          '</div></div>'
+      : '<div></div>';
+
+    return '<div style="font-family:\'Segoe UI\',Arial,sans-serif;max-width:950px;margin:0 auto;padding:24px;font-size:13px;color:#1a2535;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:10px;border-bottom:2px solid #1a3a5c;">' +
+        '<img src="' + window.LOGOS.tata + '" style="max-width:172px;max-height:72px;object-fit:contain;display:block;" alt="TATA Steel">' +
+        '<img src="' + window.LOGOS.pravesh + '" style="max-width:211px;max-height:89px;object-fit:contain;display:block;" alt="TATA Pravesh">' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;margin-bottom:18px;">' +
+        '<div>' +
+          '<div style="font-size:8px;font-weight:600;color:#6b7a90;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:2px;">Authorized Retailer</div>' +
+          '<div style="font-size:18px;font-weight:700;color:#1a3a5c;">' + esc(v.companyName) + '</div>' +
+          (v.address ? '<div style="color:#555;font-size:12px;margin-top:3px;">' + esc(v.address).replace(/\n/g, '<br>') + '</div>' : '') +
+          (v.email ? '<div style="font-size:12px;margin-top:3px;">✉️ ' + esc(v.email) + '</div>' : '') +
+          (v.gstin || v.pan ? '<div style="font-size:11px;color:#666;margin-top:3px;">' +
+            (v.gstin ? 'GSTIN: ' + esc(v.gstin) : '') + (v.gstin && v.pan ? ' | ' : '') + (v.pan ? 'PAN: ' + esc(v.pan) : '') + '</div>' : '') +
+        '</div>' +
+        '<div style="text-align:right;">' +
+          '<div style="background:#1a3a5c;color:white;padding:10px 20px;border-radius:8px;display:inline-block;">' +
+            '<div style="font-size:11px;opacity:0.8;text-transform:uppercase;letter-spacing:1px;">Quotation</div>' +
+            '<div style="font-size:16px;font-weight:700;letter-spacing:1px;">' + esc(s.qid) + '</div>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#555;margin-top:8px;">Date: <strong>' + esc(fmtDate(s.quotDate)) + '</strong></div>' +
+          (s.validity ? '<div style="font-size:12px;color:#555;">Valid: <strong>' + esc(s.validity) + '</strong></div>' : '') +
+          '<div style="font-size:11px;color:#888;">Version ' + esc(s.version) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">' +
+        '<div style="background:#f4f6fa;border-radius:8px;padding:14px;">' +
+          '<div style="font-size:11px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Quotation For</div>' +
+          '<div style="font-weight:700;font-size:15px;">' + esc(c.name) + '</div>' +
+          (c.project ? '<div style="color:#555;margin-top:2px;">Project: ' + esc(c.project) + '</div>' : '') +
+          '<div style="color:#555;font-size:12px;margin-top:3px;">Mobile: ' + maskedMobile + '</div>' +
+          (c.address ? '<div style="color:#555;font-size:12px;margin-top:3px;">' + esc(c.address).replace(/\n/g, '<br>') + '</div>' : '') +
+          (s.salesperson || s.salespersonMobile
+            ? '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #ccd5e0;font-size:12px;color:#1a3a5c;line-height:1.6;">' +
+                (s.salesperson ? '<strong>Executive Name:</strong> ' + esc(s.salesperson) : '') +
+                (s.salesperson && s.salespersonMobile ? '<br>' : '') +
+                (s.salespersonMobile ? '<strong>Executive Mobile:</strong> ' + esc(s.salespersonMobile) : '') +
+              '</div>'
+            : '') +
+        '</div>' +
+        bank +
+      '</div>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:16px;">' +
+        '<thead><tr style="background:#1a3a5c;color:white;">' +
+          '<th style="' + head + 'text-align:center;width:32px;">#</th>' +
+          '<th style="' + head + 'text-align:left;">Description</th>' +
+          '<th style="' + head + 'text-align:center;">Size</th>' +
+          '<th style="' + head + 'text-align:center;width:50px;">Qty</th>' +
+          (incl
+            ? '<th style="' + head + 'text-align:right;">Basic Rate</th>' +
+              '<th style="' + head + 'text-align:right;">Tax</th>' +
+              '<th style="' + head + 'text-align:right;">Rate<br><span style="font-weight:400;font-size:10px;">incl. GST</span></th>'
+            : '<th style="' + head + 'text-align:right;">Rate</th>' +
+              (hasDiscount ? '<th style="' + head + 'text-align:right;">Discount</th>' : '')) +
+          '<th style="' + head + 'text-align:right;">Amount</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody>' +
+      '</table>' +
+      '<div style="display:flex;justify-content:flex-end;margin-bottom:20px;">' +
+        '<table style="font-size:13px;min-width:260px;">' +
+          (incl
+            ? sumRow('Basic Amount', '₹ ' + fmtINR(basicTotal)) +
+              sumRow('GST @ ' + esc(s.gstRate) + '%', '₹ ' + fmtINR(gstTotal)) +
+              sumRow('Total', '₹ ' + fmtINR(s.subtotal), true) +
+              (Number(s.overallDiscount) > 0 ? sumRow('Less: Discount', '− ₹ ' + fmtINR(s.overallDiscount)) : '')
+            : sumRow('Subtotal', '₹ ' + fmtINR(s.subtotal), true) +
+              sumRow('GST @ ' + esc(s.gstRate) + '%', '₹ ' + fmtINR(s.gstAmount))) +
+          '<tr style="background:#1a3a5c;color:white;"><td style="padding:10px 12px;font-weight:700;font-size:14px;">Grand Total</td>' +
+            '<td style="padding:10px 12px;text-align:right;font-weight:700;font-size:14px;">₹ ' + fmtINR(s.grandTotal) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      (s.remarks ? '<div style="border:1px solid #d0d8e4;border-radius:8px;padding:14px;margin-bottom:14px;">' +
+        '<div style="font-size:11px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Remarks</div>' +
+        '<div style="font-size:12px;color:#444;line-height:1.7;">' + esc(s.remarks).replace(/\n/g, '<br>') + '</div></div>' : '') +
+      (s.terms ? '<div style="background:#f4f6fa;border-radius:8px;padding:14px;margin-bottom:20px;">' +
+        '<div style="font-size:11px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Terms &amp; Conditions</div>' +
+        '<div style="font-size:12px;color:#444;line-height:1.7;">' + esc(s.terms).replace(/\n/g, '<br>') + '</div></div>' : '') +
+      '<div style="text-align:center;margin-top:20px;font-size:11px;color:#aaa;border-top:1px solid #eee;padding-top:10px;">This is a computer generated copy. No signature required.</div>' +
+    '</div>';
+  }
+
+  /** Description cell: product and finish, the vendor's description, then the specification saved with the item. */
+  function printDescription(it) {
+    var product = [it.category, it.model, it.variant].filter(Boolean).join(' – ');
+    var spec = specText(it.spec);
+    return (product ? '<div style="font-weight:700;color:#1a3a5c;">' + esc(product) + '</div>' : '') +
+      (it.finish ? '<div style="font-size:12px;margin-top:2px;"><strong>Finish:</strong> ' + esc(it.finish) + '</div>' : '') +
+      (it.description ? '<div' + (product ? ' style="margin-top:3px;"' : '') + '>' + esc(it.description).replace(/\n/g, '<br>') + '</div>' : '') +
+      (spec ? '<div style="font-size:11px;color:#555;line-height:1.5;margin-top:4px;"><strong>Specification:</strong> ' + esc(spec) + '</div>' : '');
+  }
+
+  function sumRow(label, value, strong) {
+    return '<tr><td style="padding:5px 12px;color:#555;">' + label + '</td>' +
+      '<td style="padding:5px 12px;text-align:right;white-space:nowrap;' + (strong ? 'font-weight:600;' : '') + '">' + value + '</td></tr>';
+  }
+
+  // ============================================================
+  // UI helpers
+  // ============================================================
+  var alertTimers = new WeakMap();
+  function showAlert(el, type, html, ms) {
+    clearTimeout(alertTimers.get(el));
+    el.innerHTML = '<div class="alert alert-' + type + '">' + html + '</div>';
+    if (ms !== 0) alertTimers.set(el, setTimeout(function () { el.innerHTML = ''; }, ms || 6000));
+  }
+
+  function busy(on, text) {
+    $('busy').hidden = !on;
+    if (text) $('busy-text').textContent = text;
+    ['btn-submit', 'btn-print', 'btn-clear'].forEach(function (id) { $(id).disabled = on; });
+  }
+
+  /** In-page confirm dialog (native confirm() is unreliable inside the Apps Script frame). */
+  function askConfirm(message, okLabel) {
+    return new Promise(function (resolve) {
+      var overlay = document.createElement('div');
+      overlay.className = 'modal-overlay open';
+      overlay.innerHTML = '<div class="modal-box" style="max-width:420px;"><div class="modal-body">' +
+        '<p style="margin-bottom:18px;line-height:1.5;">' + esc(message) + '</p>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
+          '<button class="btn btn-outline btn-sm" type="button" data-r="0">Cancel</button>' +
+          '<button class="btn btn-danger btn-sm" type="button" data-r="1">' + esc(okLabel) + '</button>' +
+        '</div></div></div>';
+      overlay.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-r]');
+        if (!b && e.target !== overlay) return;
+        overlay.remove();
+        resolve(!!b && b.dataset.r === '1');
+      });
+      document.body.appendChild(overlay);
+      overlay.querySelector('[data-r="1"]').focus();
+    });
+  }
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function newId() {
+    var bytes = new Uint8Array(16);
+    try { crypto.getRandomValues(bytes); } catch (e) {
+      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.prototype.map.call(bytes, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+  }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function str(v) { return v === '' || v == null ? '' : String(v); }
+  function fmtINR(n) { return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtDate(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
+    if (!m) return ymd || '';
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return m[3] + '-' + months[Number(m[2]) - 1] + '-' + m[1];
+  }
+  function fmtDateTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return iso || '';
+    return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  init();
+})();
+</script>
+
 </body>
 </html>
