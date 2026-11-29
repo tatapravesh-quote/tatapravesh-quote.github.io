@@ -43,11 +43,12 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); font
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .form-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .form-group label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-.form-group input, .form-group textarea, .item-row input, .item-row textarea, .item-row select {
+.form-group input, .form-group textarea, .form-group select, .item-row input, .item-row textarea, .item-row select {
   padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; width: 100%;
   font-family: var(--font); font-size: 13px; color: var(--text); background: white;
 }
-.form-group input:focus, .form-group textarea:focus, .item-row input:focus, .item-row textarea:focus, .item-row select:focus {
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus,
+.item-row input:focus, .item-row textarea:focus, .item-row select:focus {
   outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,58,92,0.09);
 }
 .form-group textarea { resize: vertical; min-height: 70px; }
@@ -94,7 +95,7 @@ input.invalid, textarea.invalid, select.invalid { border-color: var(--danger) !i
 .item-row textarea { resize: vertical; min-height: 38px; height: 38px; line-height: 1.35; }
 .item-row input, .item-row textarea, .item-row select { padding: 7px 9px; font-size: 13px; }
 /* Own arrow, so dropdowns match the inputs in every browser (Safari ignores padding on native selects) */
-.item-row select {
+.item-row select, .form-group select {
   -webkit-appearance: none; appearance: none; padding-right: 26px; text-overflow: ellipsis; cursor: pointer;
   background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7a90' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
 }
@@ -248,7 +249,7 @@ body.printing #print-area { display: block; }
 .pq-vendor { margin-left: 8.1mm; width: 195.1mm; border-collapse: collapse; font-size: 11pt; line-height: 1.1; }
 .pq-vendor td { border: 1px solid #000; vertical-align: top; height: 26mm; overflow-wrap: anywhere; }
 .pq-vendor-name { width: 135.7mm; padding: 0.3mm 2mm 2mm 12.8mm; }
-.pq-vendor-name .pq-company { font-size: 13pt; }
+.pq-vendor-name .pq-company { font-size: 21pt; line-height: 1.15; }
 .pq-vendor-ids { padding: 2mm; font-weight: 700; }
 .pq-vendor-ids div + div { margin-top: 3mm; }
 
@@ -470,6 +471,7 @@ body.printing #print-area { display: block; }
         </div>
         <div class="form-group full"><label for="v-email">Email</label><input type="email" id="v-email" maxlength="120"></div>
         <div class="form-group full"><label for="v-address">Address</label><textarea id="v-address" maxlength="500"></textarea></div>
+        <div class="form-group"><label for="v-state">State</label><select id="v-state"></select></div>
         <div class="form-group"><label for="v-gstin">GSTIN</label><input type="text" id="v-gstin" maxlength="20"></div>
         <div class="form-group"><label for="v-pan">PAN</label><input type="text" id="v-pan" maxlength="12"></div>
       </div>
@@ -555,13 +557,27 @@ window.LOGOS = {
     document.querySelectorAll('.gst-rate-text').forEach(function (el) { el.textContent = DEFAULTS.gstRate; });
   }
 
+  // States and union territories by the GST state code, the first 2 digits of a GSTIN.
+  // A vendor's State is printed on the quotation; if they haven't chosen one, it comes from their GSTIN.
+  var GST_STATES = {
+    '01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand',
+    '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim',
+    '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya',
+    '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh',
+    '24': 'Gujarat', '25': 'Daman and Diu', '26': 'Dadra and Nagar Haveli and Daman and Diu', '27': 'Maharashtra',
+    '28': 'Andhra Pradesh', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu',
+    '34': 'Puducherry', '35': 'Andaman and Nicobar Islands', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh',
+  };
+  function gstState(gstin) { return GST_STATES[String(gstin || '').trim().slice(0, 2)] || ''; }
+  function stateOf(v) { return v.state || gstState(v.gstin); }
+
   // ============================================================
   // VendorStore — the only code that touches localStorage.
   // Everything else reads vendor details through VendorStore.get().
   // ============================================================
   var VendorStore = (function () {
     var KEY = 'tataQuote.vendor';
-    var FIELDS = ['companyName', 'contactPerson', 'mobile', 'passkey', 'email', 'address', 'gstin', 'pan',
+    var FIELDS = ['companyName', 'contactPerson', 'mobile', 'passkey', 'email', 'address', 'state', 'gstin', 'pan',
       'bankName', 'accHolder', 'accNo', 'ifsc', 'branch', 'upi', 'validity'];
     var memory = null; // fallback when the browser blocks storage
 
@@ -802,6 +818,10 @@ window.LOGOS = {
   // ============================================================
   function init() {
     applyDefaults(null);
+    var states = Object.keys(GST_STATES).map(function (k) { return GST_STATES[k]; })
+      .filter(function (s, i, all) { return all.indexOf(s) === i; }).sort();
+    $('v-state').innerHTML = '<option value="">Select…</option>' +
+      states.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
     bindEvents();
     resetForm();
     lock(''); // start() runs once the password is accepted
@@ -830,6 +850,10 @@ window.LOGOS = {
     $('btn-edit-vendor').addEventListener('click', function () { openVendorModal(false); });
     document.querySelectorAll('[data-reset]').forEach(function (b) {
       b.addEventListener('click', function () { $('v-' + b.dataset.reset).value = DEFAULTS.defaultValidity; });
+    });
+    // A GSTIN starts with the state code: fill in the State if it hasn't been chosen.
+    $('v-gstin').addEventListener('input', function () {
+      if (!$('v-state').value) $('v-state').value = gstState($('v-gstin').value);
     });
     $('vendor-close').addEventListener('click', closeVendorModal);
     $('vendor-form').addEventListener('submit', function (e) { e.preventDefault(); saveVendor(); });
@@ -995,6 +1019,7 @@ window.LOGOS = {
       el.classList.remove('invalid');
     });
     $('v-validity').value = validityOf(v);
+    $('v-state').value = stateOf(v);
     $('vendor-alert').innerHTML = '';
     $('vendor-close').hidden = firstRun;
     $('vendor-intro').textContent = firstRun
@@ -1816,7 +1841,7 @@ window.LOGOS = {
           (v.address ? '<br>' + escLines(v.address) : '') + '</td>' +
         '<td class="pq-vendor-ids">' +
           (v.email ? '<div>Email: ' + esc(v.email) + '</div>' : '') +
-          '<div>Date: ' + esc(date) + '</div>' +
+          (stateOf(v) ? '<div>State: ' + esc(stateOf(v)) + '</div>' : '') +
           (v.gstin ? '<div>GST No: ' + esc(v.gstin) + '</div>' : v.pan ? '<div>PAN: ' + esc(v.pan) + '</div>' : '') +
         '</td>' +
       '</tr></table>';
@@ -1837,7 +1862,7 @@ window.LOGOS = {
     var terms = termsTable(termRowsOf(s), v);
     // The terms follow straight on from the items, continuing on the next page if needed.
     return [
-      [vendorBox, info, '<div class="pq-title">QUOTATION FOR TATA PRAVESH STEEL DOORS &amp; WINDOWS</div>', itemsTable(s)]
+      [vendorBox, info, '<div class="pq-title">QUOTATION FOR TATA PRAVESH DOORS &amp; WINDOWS</div>', itemsTable(s)]
         .concat(s.remarks ? ['<div class="pq-remarks"><b>REMARKS</b>' + escLines(s.remarks) + '</div>'] : [], terms ? [terms] : []),
       [legalTerms()],
     ];
